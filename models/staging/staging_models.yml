@@ -1,0 +1,426 @@
+
+version: 2
+
+models:
+  - name: stg_store_sales
+    description: >
+      Standardized staging model for TPC-DS store sales
+      transactions. Preserves original source financial
+      measures for downstream validation and reconciliation.
+
+    columns:
+      - name: ticket_number
+        description: Store transaction ticket identifier.
+
+      - name: sold_date_sk
+        description: Date on which the product was sold.
+
+      - name: sold_time_sk
+        description: Time at which the transaction occurred.
+
+      - name: item_sk
+        description: Product surrogate key.
+
+      - name: customer_sk
+        description: Customer surrogate key.
+
+      - name: customer_demo_sk
+        description: Customer demographics surrogate key.
+
+      - name: household_demo_sk
+        description: Household demographics surrogate key.
+
+      - name: customer_address_sk
+        description: Customer address surrogate key.
+
+      - name: store_sk
+        description: Store surrogate key.
+
+      - name: promotion_sk
+        description: Promotion surrogate key.
+
+      - name: quantity
+        description: Number of units sold.
+
+      - name: wholesale_cost
+        description: Wholesale cost per unit.
+
+      - name: list_price
+        description: Original list price per unit.
+
+      - name: sales_price
+        description: Actual selling price per unit.
+
+      - name: source_ext_discount_amt
+        description: Original source-reported extended discount amount.
+
+      - name: ext_sales_price
+        description: Extended selling price.
+
+      - name: ext_wholesale_cost
+        description: Extended wholesale cost.
+
+      - name: ext_list_price
+        description: Extended list price.
+
+      - name: ext_tax
+        description: Extended sales tax.
+
+      - name: coupon_amt
+        description: Coupon amount applied to the transaction.
+
+      - name: net_paid
+        description: Net amount paid excluding tax.
+
+      - name: net_paid_inc_tax
+        description: Net amount paid including tax.
+
+      - name: source_net_profit
+        description: Original source-reported net profit.
+
+
+
+  - name: stg_catalog_sales
+    description: >
+      Standardized staging model for TPC-DS catalog sales
+      transactions. Preserves original billing, shipping,
+      and financial measures for downstream analysis.
+
+    columns:
+      - name: order_number
+        description: Catalog sales order identifier.
+
+      - name: sold_date_sk
+        description: Date on which the order was sold.
+
+      - name: ship_date_sk
+        description: Date on which the order was shipped.
+
+      - name: bill_customer_sk
+        description: Billing customer surrogate key.
+
+      - name: ship_customer_sk
+        description: Shipping customer surrogate key.
+
+      - name: item_sk
+        description: Product surrogate key.
+
+      - name: catalog_page_sk
+        description: Catalog page surrogate key.
+
+      - name: ship_mode_sk
+        description: Shipping method surrogate key.
+
+      - name: warehouse_sk
+        description: Warehouse surrogate key.
+
+      - name: quantity
+        description: Number of units sold.
+
+      - name: source_ext_discount_amt
+        description: Original source-reported extended discount.
+
+      - name: ext_ship_cost
+        description: Extended shipping cost.
+
+      - name: net_paid
+        description: Net amount paid excluding tax and shipping.
+
+      - name: source_net_profit
+        description: Original source-reported net profit.
+
+
+  - name: stg_web_sales
+    description: >
+      Standardized staging model for TPC-DS web sales
+      transactions. Preserves original billing, shipping,
+      website, and financial measures for downstream analysis.
+
+    columns:
+      - name: order_number
+        description: Web sales order identifier.
+
+      - name: sold_date_sk
+        description: Date on which the order was sold.
+
+      - name: ship_date_sk
+        description: Date on which the order was shipped.
+
+      - name: bill_customer_sk
+        description: Billing customer surrogate key.
+
+      - name: ship_customer_sk
+        description: Shipping customer surrogate key.
+
+      - name: item_sk
+        description: Product surrogate key.
+
+      - name: web_page_sk
+        description: Website page surrogate key.
+
+      - name: web_site_sk
+        description: Website surrogate key.
+
+      - name: ship_mode_sk
+        description: Shipping method surrogate key.
+
+      - name: warehouse_sk
+        description: Warehouse surrogate key.
+
+      - name: quantity
+        description: Number of units sold.
+
+      - name: source_ext_discount_amt
+        description: Original source-reported extended discount.
+
+      - name: ext_ship_cost
+        description: Extended shipping cost.
+
+      - name: net_paid
+        description: Net amount paid excluding tax and shipping.
+
+      - name: source_net_profit
+        description: Original source-reported net profit.
+
+
+  - name: stg_store_returns
+    description: >
+      Standardized staging model for TPC-DS store return
+      transactions. Preserves return identifiers, customer
+      and product references, return reasons, refund details,
+      and source-reported financial measures.
+
+    columns:
+      - name: ticket_number
+        description: Original sales ticket associated with the return.
+
+      - name: returned_date_sk
+        description: Date on which the product was returned.
+
+      - name: return_time_sk
+        description: Time at which the return was processed.
+
+      - name: item_sk
+        description: Product surrogate key identifying the returned item.
+
+      - name: customer_sk
+        description: Customer surrogate key associated with the return.
+
+      - name: customer_demo_sk
+        description: Customer demographics surrogate key.
+
+      - name: household_demo_sk
+        description: Household demographics surrogate key.
+
+      - name: customer_address_sk
+        description: Customer address surrogate key.
+
+      - name: store_sk
+        description: Store surrogate key where the return was processed.
+
+      - name: reason_sk
+        description: Surrogate key identifying the reason for the return.
+
+      - name: return_quantity
+        description: Number of units returned.
+
+      - name: return_amt
+        description: Source-reported return amount excluding tax.
+
+      - name: return_tax
+        description: Tax associated with the returned transaction.
+
+      - name: return_amt_inc_tax
+        description: Return amount including tax.
+
+      - name: return_fee
+        description: Fee associated with processing the return.
+
+      - name: return_ship_cost
+        description: Shipping cost associated with the return.
+
+      - name: refunded_cash
+        description: Amount refunded to the customer in cash.
+
+      - name: reversed_charge
+        description: Amount of the original charge reversed.
+
+      - name: store_credit
+        description: Store credit issued to the customer.
+
+      - name: source_net_loss
+        description: Source-reported net loss associated with the return.
+
+
+  - name: stg_catalog_returns
+    description: >
+      Standardized staging model for TPC-DS catalog return
+      transactions. Includes return identifiers, refunded and
+      returning customer references, catalog fulfillment
+      details, refund information, and source-reported
+      financial measures.
+
+    columns:
+      - name: order_number
+        description: Original catalog sales order associated with the return.
+
+      - name: returned_date_sk
+        description: Date on which the return was processed.
+
+      - name: returned_time_sk
+        description: Time at which the return was processed.
+
+      - name: item_sk
+        description: Product surrogate key identifying the returned item.
+
+      - name: refunded_customer_sk
+        description: Customer surrogate key associated with the refund.
+
+      - name: refunded_customer_demo_sk
+        description: Demographics key for the refunded customer.
+
+      - name: refunded_household_demo_sk
+        description: Household demographics key for the refunded customer.
+
+      - name: refunded_customer_address_sk
+        description: Address key for the refunded customer.
+
+      - name: returning_customer_sk
+        description: Customer surrogate key associated with the original return transaction.
+
+      - name: returning_customer_demo_sk
+        description: Demographics key for the returning customer.
+
+      - name: returning_household_demo_sk
+        description: Household demographics key for the returning customer.
+
+      - name: returning_customer_address_sk
+        description: Address key for the returning customer.
+
+      - name: call_center_sk
+        description: Call center associated with the catalog transaction.
+
+      - name: catalog_page_sk
+        description: Catalog page associated with the transaction.
+
+      - name: ship_mode_sk
+        description: Shipping mode associated with the transaction.
+
+      - name: warehouse_sk
+        description: Warehouse associated with the transaction.
+
+      - name: reason_sk
+        description: Surrogate key identifying the return reason.
+
+      - name: return_quantity
+        description: Number of units returned.
+
+      - name: return_amt
+        description: Return amount excluding tax.
+
+      - name: return_tax
+        description: Tax associated with the return.
+
+      - name: return_amt_inc_tax
+        description: Return amount including tax.
+
+      - name: return_fee
+        description: Fee associated with processing the return.
+
+      - name: return_ship_cost
+        description: Shipping cost associated with the return.
+
+      - name: refunded_cash
+        description: Cash refunded to the customer.
+
+      - name: reversed_charge
+        description: Original charge reversed.
+
+      - name: store_credit
+        description: Store credit issued to the customer.
+
+      - name: source_net_loss
+        description: Source-reported net loss associated with the return.
+
+
+
+  - name: stg_web_returns
+    description: >
+      Standardized staging model for TPC-DS web return
+      transactions. Includes return identifiers, refunded
+      and returning customer references, web page details,
+      refund information, and source-reported financial measures.
+
+    columns:
+      - name: order_number
+        description: Original web sales order associated with the return.
+
+      - name: returned_date_sk
+        description: Date on which the return was processed.
+
+      - name: return_time_sk
+        description: Time at which the return was processed.
+
+      - name: item_sk
+        description: Product surrogate key identifying the returned item.
+
+      - name: refunded_customer_sk
+        description: Customer surrogate key associated with the refund.
+
+      - name: refunded_customer_demo_sk
+        description: Demographics key for the refunded customer.
+
+      - name: refunded_household_demo_sk
+        description: Household demographics key for the refunded customer.
+
+      - name: refunded_customer_address_sk
+        description: Address key for the refunded customer.
+
+      - name: returning_customer_sk
+        description: Customer surrogate key associated with the original return transaction.
+
+      - name: returning_customer_demo_sk
+        description: Demographics key for the returning customer.
+
+      - name: returning_household_demo_sk
+        description: Household demographics key for the returning customer.
+
+      - name: returning_customer_address_sk
+        description: Address key for the returning customer.
+
+      - name: web_page_sk
+        description: Web page surrogate key associated with the transaction.
+
+      - name: reason_sk
+        description: Surrogate key identifying the return reason.
+
+      - name: return_quantity
+        description: Number of units returned.
+
+      - name: return_amt
+        description: Return amount excluding tax.
+
+      - name: return_tax
+        description: Tax associated with the return.
+
+      - name: return_amt_inc_tax
+        description: Return amount including tax.
+
+      - name: return_fee
+        description: Fee associated with processing the return.
+
+      - name: return_ship_cost
+        description: Shipping cost associated with the return.
+
+      - name: refunded_cash
+        description: Cash refunded to the customer.
+
+      - name: reversed_charge
+        description: Original charge reversed.
+
+      - name: account_credit
+        description: Account credit issued to the customer.
+
+      - name: source_net_loss
+        description: Source-reported net loss associated with the return.
+

@@ -1,0 +1,49 @@
+
+version: 2
+
+sources:
+  - name: tpcds
+    description: "TPC-DS retail benchmark dataset"
+    database: SNOWFLAKE_SAMPLE_DATA
+    schema: TPCDS_SF10TCL
+
+    tables:
+      # Sales
+      - name: STORE_SALES
+      - name: CATALOG_SALES
+      - name: WEB_SALES
+
+      # Returns
+      - name: STORE_RETURNS
+      - name: CATALOG_RETURNS
+      - name: WEB_RETURNS
+
+      # Inventory
+      - name: INVENTORY
+
+      # Customer dimensions
+      - name: CUSTOMER
+      - name: CUSTOMER_ADDRESS
+      - name: CUSTOMER_DEMOGRAPHICS
+      - name: HOUSEHOLD_DEMOGRAPHICS
+
+      # Product dimensions
+      - name: ITEM
+
+      # Time dimensions
+      - name: DATE_DIM
+      - name: TIME_DIM
+
+      # Store and channel dimensions
+      - name: STORE
+      - name: CATALOG_PAGE
+      - name: WEB_PAGE
+      - name: WEB_SITE
+      - name: PROMOTION
+
+      # Other supporting dimensions
+      - name: REASON
+      - name: CALL_CENTER
+      - name: WAREHOUSE
+      - name: INCOME_BAND
+      - name: SHIP_MODE
