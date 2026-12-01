@@ -1,0 +1,279 @@
+
+version: 2
+
+models:
+
+  - name: dim_customer
+    description: >
+      Customer dimension enriched with geographic attributes.
+      Grain: one row per customer.
+
+    columns:
+      - name: customer_key
+        description: Unique customer identifier.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: customer_name
+        description: Customer name.
+        data_tests:
+          - not_null
+
+      - name: customer_address
+        description: Customer address.
+
+      - name: customer_phone
+        description: Customer contact number.
+
+      - name: account_balance
+        description: Customer account balance. Negative values are permitted.
+
+      - name: market_segment
+        description: Customer business market segment.
+
+      - name: nation_key
+        description: Customer nation identifier.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_geography')
+                field: nation_key
+
+      - name: nation_name
+        description: Customer nation name.
+
+      - name: region_key
+        description: Customer geographic region identifier.
+
+      - name: region_name
+        description: Customer geographic region name.
+
+      - name: customer_comment
+        description: Additional customer comments.
+
+
+  - name: dim_product
+    description: >
+      Product dimension containing descriptive product attributes.
+      Grain: one row per product.
+
+    columns:
+      - name: part_key
+        description: Unique product identifier.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: part_name
+        description: Product name.
+        data_tests:
+          - not_null
+
+      - name: manufacturer
+        description: Product manufacturer.
+
+      - name: brand
+        description: Product brand.
+
+      - name: part_type
+        description: Product classification.
+
+      - name: part_size
+        description: Numeric product size.
+
+      - name: container
+        description: Product packaging type.
+
+      - name: retail_price
+        description: Product reference retail price.
+
+      - name: part_comment
+        description: Additional product comments.
+
+
+  - name: dim_supplier
+    description: >
+      Supplier dimension enriched with geographic attributes.
+      Grain: one row per supplier.
+
+    columns:
+      - name: supplier_key
+        description: Unique supplier identifier.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: supplier_name
+        description: Supplier name.
+        data_tests:
+          - not_null
+
+      - name: supplier_address
+        description: Supplier address.
+
+      - name: supplier_phone
+        description: Supplier contact number.
+
+      - name: account_balance
+        description: Supplier account balance. Negative values are permitted.
+
+      - name: nation_key
+        description: Supplier nation identifier.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_geography')
+                field: nation_key
+
+      - name: nation_name
+        description: Supplier nation name.
+
+      - name: region_key
+        description: Supplier geographic region identifier.
+
+      - name: region_name
+        description: Supplier geographic region name.
+
+      - name: supplier_comment
+        description: Additional supplier comments.
+
+
+  - name: dim_geography
+    description: >
+      Geographic dimension combining nation and region information.
+      Grain: one row per nation.
+
+    columns:
+      - name: nation_key
+        description: Unique nation identifier.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: nation_name
+        description: Nation name.
+        data_tests:
+          - not_null
+
+      - name: region_key
+        description: Geographic region identifier.
+        data_tests:
+          - not_null
+
+      - name: region_name
+        description: Geographic region name.
+        data_tests:
+          - not_null
+
+      - name: nation_comment
+        description: Additional nation comments.
+
+      - name: region_comment
+        description: Additional region comments.
+
+
+  - name: dim_date
+    description: >
+      Continuous calendar dimension dynamically generated
+      from all transactional date ranges.
+      Uses complete calendar years and ISO week conventions.
+      Grain: one row per calendar date.
+
+    columns:
+      - name: date_key
+        description: Numeric calendar key in YYYYMMDD format.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: date_value
+        description: Calendar date.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: calendar_year
+        description: Calendar year.
+        data_tests:
+          - not_null
+
+      - name: calendar_quarter
+        description: Calendar quarter number.
+
+      - name: quarter_name
+        description: Calendar quarter label.
+
+      - name: calendar_month
+        description: Calendar month number.
+
+      - name: month_name
+        description: Calendar month name.
+
+      - name: month_short_name
+        description: Abbreviated calendar month name.
+
+      - name: year_month
+        description: Calendar year and month in YYYY-MM format.
+
+      - name: year_month_key
+        description: Numeric year-month sorting key.
+
+      - name: year_quarter
+        description: Combined calendar year and quarter label.
+
+      - name: iso_week_number
+        description: ISO week number.
+
+      - name: iso_week_year
+        description: Year associated with the ISO week.
+
+      - name: day_of_month
+        description: Day number within the month.
+
+      - name: day_of_year
+        description: Day number within the year.
+
+      - name: day_of_week
+        description: ISO weekday number with Monday as day one.
+
+      - name: day_name
+        description: Abbreviated weekday name.
+
+      - name: is_weekend
+        description: Boolean indicator of Saturday or Sunday.
+
+      - name: week_start_date
+        description: Monday of the corresponding ISO week.
+
+      - name: week_end_date
+        description: Sunday of the corresponding ISO week.
+
+      - name: month_start_date
+        description: First day of the calendar month.
+
+      - name: month_end_date
+        description: Last day of the calendar month.
+
+      - name: quarter_start_date
+        description: First day of the calendar quarter.
+
+      - name: quarter_end_date
+        description: Last day of the calendar quarter.
+
+      - name: year_start_date
+        description: First day of the calendar year.
+
+      - name: year_end_date
+        description: Last day of the calendar year.
+
+      - name: is_month_end
+        description: Boolean indicator of the final day of a month.
+
+      - name: is_quarter_end
+        description: Boolean indicator of the final day of a quarter.
+
+      - name: is_year_end
+        description: Boolean indicator of the final day of a year.

@@ -1,0 +1,487 @@
+
+version: 2
+
+models:
+
+  # CUSTOMER DETAILS
+
+  - name: int_customer_details
+    description: >
+      Enriched customer master data combining customer,
+      nation and region attributes.
+      Grain: one row per customer.
+
+    columns:
+      - name: customer_key
+        description: Unique customer identifier.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: customer_name
+        description: Customer name.
+
+      - name: customer_address
+        description: Customer address.
+
+      - name: customer_phone
+        description: Customer contact number.
+
+      - name: account_balance
+        description: Customer account balance. Negative balances are permitted.
+
+      - name: market_segment
+        description: Customer business market segment.
+
+      - name: nation_key
+        description: Customer nation identifier.
+        data_tests:
+          - not_null
+
+      - name: nation_name
+        description: Customer nation name.
+        data_tests:
+          - not_null
+
+      - name: region_key
+        description: Customer geographic region identifier.
+        data_tests:
+          - not_null
+
+      - name: region_name
+        description: Customer geographic region name.
+        data_tests:
+          - not_null
+
+      - name: customer_comment
+        description: Additional customer comments.
+
+
+  # SUPPLIER DETAILS
+
+  - name: int_supplier_details
+    description: >
+      Enriched supplier master data combining supplier,
+      nation and region attributes.
+      Grain: one row per supplier.
+
+    columns:
+      - name: supplier_key
+        description: Unique supplier identifier.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: supplier_name
+        description: Supplier name.
+
+      - name: supplier_address
+        description: Supplier address.
+
+      - name: supplier_phone
+        description: Supplier contact number.
+
+      - name: account_balance
+        description: Supplier account balance. Negative balances are permitted.
+
+      - name: nation_key
+        description: Supplier nation identifier.
+        data_tests:
+          - not_null
+
+      - name: nation_name
+        description: Supplier nation name.
+        data_tests:
+          - not_null
+
+      - name: region_key
+        description: Supplier geographic region identifier.
+        data_tests:
+          - not_null
+
+      - name: region_name
+        description: Supplier geographic region name.
+        data_tests:
+          - not_null
+
+      - name: supplier_comment
+        description: Additional supplier comments.
+
+
+  # PRODUCT SUPPLY
+
+  - name: int_product_supply
+    description: >
+      Product-supplier relationships enriched with product
+      attributes, available quantities and supply costs.
+      Grain: one row per product and supplier combination.
+
+    columns:
+      - name: part_key
+        description: Product identifier.
+        data_tests:
+          - not_null
+
+      - name: supplier_key
+        description: Supplier identifier.
+        data_tests:
+          - not_null
+
+      - name: part_name
+        description: Product name.
+        data_tests:
+          - not_null
+
+      - name: manufacturer
+        description: Product manufacturer.
+
+      - name: brand
+        description: Product brand.
+
+      - name: part_type
+        description: Product classification.
+
+      - name: part_size
+        description: Numeric product size.
+
+      - name: container
+        description: Product packaging type.
+
+      - name: retail_price
+        description: Product reference retail price.
+
+      - name: available_quantity
+        description: Quantity available from the supplier.
+        data_tests:
+          - not_null
+
+      - name: supply_cost
+        description: Unit supply cost.
+        data_tests:
+          - not_null
+
+      - name: available_supply_value
+        description: >
+          Available supplier quantity multiplied by unit
+          supply cost. Not historical inventory valuation.
+        data_tests:
+          - not_null
+
+      - name: supply_comment
+        description: Additional product supply comments.
+
+
+  # ORDER DETAILS
+
+  - name: int_order_details
+    description: >
+      Enriched order-line data containing centralized
+      financial calculations, estimated profitability,
+      return classifications and shipping metrics.
+      Monetary calculations follow the TPC-H two-stage
+      decimal truncation convention.
+      Grain: one row per order and line number.
+
+    columns:
+      - name: order_key
+        description: Parent order identifier.
+        data_tests:
+          - not_null
+
+      - name: line_number
+        description: Line identifier within an order.
+        data_tests:
+          - not_null
+
+      - name: customer_key
+        description: Customer associated with the order.
+        data_tests:
+          - not_null
+
+      - name: part_key
+        description: Product identifier.
+        data_tests:
+          - not_null
+
+      - name: supplier_key
+        description: Supplier identifier.
+        data_tests:
+          - not_null
+
+      - name: order_date
+        description: Date the order was placed.
+        data_tests:
+          - not_null
+
+      - name: ship_date
+        description: Recorded shipment date.
+
+      - name: commit_date
+        description: Committed delivery date.
+
+      - name: receipt_date
+        description: Recorded receipt date.
+
+      - name: order_status
+        description: Source order status code.
+
+      - name: order_priority
+        description: Order processing priority.
+
+      - name: shipping_priority
+        description: Shipping priority assigned to the order.
+
+      - name: line_status
+        description: Source order-line status code.
+
+      - name: return_flag
+        description: Source return classification code.
+
+      - name: shipping_mode
+        description: Transportation method.
+
+      - name: shipping_instruction
+        description: Shipping and delivery instructions.
+
+      - name: quantity
+        description: Number of units ordered.
+
+      - name: extended_price
+        description: Source line value before discounts and taxes.
+
+      - name: discount_rate
+        description: Discount expressed as a decimal rate.
+
+      - name: tax_rate
+        description: Tax expressed as a decimal rate.
+
+      - name: unit_supply_cost
+        description: Reference supply cost per unit.
+        data_tests:
+          - not_null
+
+      - name: line_comment
+        description: Additional order-line comments.
+
+      - name: gross_sales
+        description: Line value before discounts and taxes.
+        data_tests:
+          - not_null
+
+      - name: net_sales
+        description: >
+          Gross sales after discounts, truncated to two
+          decimal places, before tax and return adjustments.
+        data_tests:
+          - not_null
+
+      - name: estimated_cogs
+        description: >
+          Ordered quantity multiplied by reference unit
+          supply cost. Represents estimated rather than
+          historical accounting costs.
+        data_tests:
+          - not_null
+
+      - name: discount_amount
+        description: Gross sales minus truncated net sales.
+        data_tests:
+          - not_null
+
+      - name: total_sales_including_tax
+        description: >
+          Net sales including tax, truncated to two
+          decimal places.
+        data_tests:
+          - not_null
+
+      - name: estimated_gross_profit
+        description: >
+          Net sales minus estimated COGS.
+          Negative estimated profits are permitted.
+        data_tests:
+          - not_null
+
+      - name: tax_amount
+        description: Tax-inclusive sales minus net sales.
+        data_tests:
+          - not_null
+
+      - name: shipping_lead_days
+        description: Days between order and shipment.
+
+      - name: transit_days
+        description: Days between shipment and receipt.
+
+      - name: delivery_lead_days
+        description: Days between order and receipt.
+
+      - name: delivery_variance_days
+        description: >
+          Signed difference between receipt and commit dates.
+          Positive values indicate late receipt.
+
+      - name: estimated_gross_margin_rate
+        description: >
+          Estimated gross profit divided by net sales.
+          Null when net sales is zero.
+
+      - name: is_returned
+        description: Boolean indicator of a returned order line.
+        data_tests:
+          - not_null
+
+      - name: is_finished
+        description: Boolean indicator of a finished order line.
+        data_tests:
+          - not_null
+
+      - name: meets_commit_date
+        description: >
+          Whether the recorded receipt date is on or before
+          the committed date. Null when either date is missing.
+
+      - name: delay_days
+        description: >
+          Positive days beyond the committed date.
+          Zero for on-time or early receipt.
+
+
+  # ORDER FINANCIALS
+
+  - name: int_order_financials
+    description: >
+      Order-level financial and fulfillment aggregates
+      derived from enriched order lines.
+      Includes exact reconciliation against source order totals.
+      Grain: one row per order.
+
+    columns:
+      - name: order_key
+        description: Unique order identifier.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: customer_key
+        description: Customer associated with the order.
+        data_tests:
+          - not_null
+
+      - name: order_date
+        description: Date the order was placed.
+        data_tests:
+          - not_null
+
+      - name: order_status
+        description: Source order status code.
+
+      - name: order_priority
+        description: Order processing priority.
+
+      - name: clerk
+        description: Order processing clerk identifier.
+
+      - name: shipping_priority
+        description: Order shipping priority.
+
+      - name: source_order_total_price
+        description: Original source order total including tax.
+        data_tests:
+          - not_null
+
+      - name: order_line_count
+        description: Number of order lines.
+        data_tests:
+          - not_null
+
+      - name: distinct_product_count
+        description: Number of distinct products within the order.
+
+      - name: distinct_supplier_count
+        description: Number of distinct suppliers within the order.
+
+      - name: total_quantity
+        description: Total ordered units.
+
+      - name: gross_sales
+        description: Sum of line-level gross sales.
+        data_tests:
+          - not_null
+
+      - name: total_discount_amount
+        description: Sum of line-level discount amounts.
+
+      - name: net_sales
+        description: Total sales after discounts and before tax and returns.
+        data_tests:
+          - not_null
+
+      - name: total_tax_amount
+        description: Sum of line-level tax amounts.
+
+      - name: total_sales_including_tax
+        description: Sum of tax-inclusive line totals.
+        data_tests:
+          - not_null
+
+      - name: estimated_cogs
+        description: Total estimated cost of goods sold.
+        data_tests:
+          - not_null
+
+      - name: estimated_gross_profit
+        description: Total estimated gross profit.
+        data_tests:
+          - not_null
+
+      - name: estimated_gross_margin_rate
+        description: >
+          Total estimated gross profit divided by total net sales.
+          Null when total net sales is zero.
+
+      - name: returned_line_count
+        description: Number of returned order lines.
+
+      - name: returned_quantity
+        description: Ordered quantity associated with returned lines.
+
+      - name: returned_line_sales_value
+        description: >
+          Net sales value associated with returned lines.
+          Does not represent confirmed refund amounts.
+
+      - name: finished_line_count
+        description: Number of finished order lines.
+
+      - name: on_time_finished_line_count
+        description: Finished lines received by the committed date.
+
+      - name: late_finished_line_count
+        description: Finished lines received after the committed date.
+
+      - name: lines_with_missing_supply_cost
+        description: Number of lines without reference supply costs.
+
+      - name: first_ship_date
+        description: Earliest recorded shipment date within the order.
+
+      - name: last_ship_date
+        description: Latest recorded shipment date within the order.
+
+      - name: last_receipt_date
+        description: Latest recorded receipt date within the order.
+
+      - name: avg_finished_delivery_lead_days
+        description: Average delivery lead time of finished order lines.
+
+      - name: max_finished_delay_days
+        description: Maximum delivery delay among finished order lines.
+
+      - name: order_total_variance
+        description: >
+          Calculated tax-inclusive order total minus source
+          order total. Expected to equal zero under the
+          current source financial contract.
+        data_tests:
+          - not_null

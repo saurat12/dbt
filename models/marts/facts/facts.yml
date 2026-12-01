@@ -1,0 +1,460 @@
+
+version: 2
+
+models:
+
+  # SALES FACT
+
+  - name: fct_sales
+    description: >
+      Order-line fact table supporting sales, estimated
+      profitability, returns and shipping analytics.
+      Financial measures are inherited from the intermediate layer.
+      Grain: one row per order and line number.
+
+    columns:
+
+      - name: order_key
+        description: Parent order identifier.
+        data_tests:
+          - not_null
+
+      - name: line_number
+        description: Line identifier within the order.
+        data_tests:
+          - not_null
+
+      - name: customer_key
+        description: Customer dimension foreign key.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_key
+
+      - name: part_key
+        description: Product dimension foreign key.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: part_key
+
+      - name: supplier_key
+        description: Supplier dimension foreign key.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_supplier')
+                field: supplier_key
+
+      - name: customer_nation_key
+        description: Customer geography dimension foreign key.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_geography')
+                field: nation_key
+
+      - name: supplier_nation_key
+        description: Supplier geography dimension foreign key.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_geography')
+                field: nation_key
+
+      - name: order_date_key
+        description: Order date dimension foreign key.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+      - name: ship_date_key
+        description: Shipment date dimension foreign key.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+      - name: commit_date_key
+        description: Committed date dimension foreign key.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+      - name: receipt_date_key
+        description: Receipt date dimension foreign key.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+      - name: order_date
+        description: Date the order was placed.
+
+      - name: ship_date
+        description: Recorded shipment date.
+
+      - name: commit_date
+        description: Committed delivery date.
+
+      - name: receipt_date
+        description: Recorded receipt date.
+
+      - name: order_status
+        description: Source order status code.
+
+      - name: order_priority
+        description: Order processing priority.
+
+      - name: shipping_priority
+        description: Order shipping priority.
+
+      - name: line_status
+        description: Source order-line status code.
+
+      - name: return_flag
+        description: Source return classification code.
+
+      - name: shipping_mode
+        description: Transportation method.
+
+      - name: shipping_instruction
+        description: Shipping and delivery instructions.
+
+      - name: quantity
+        description: Number of units ordered. Additive measure.
+        data_tests:
+          - not_null
+
+      - name: extended_price
+        description: Original source line value before discount and tax.
+
+      - name: discount_rate
+        description: Decimal discount rate. Non-additive measure.
+
+      - name: tax_rate
+        description: Decimal tax rate. Non-additive measure.
+
+      - name: unit_supply_cost
+        description: Reference supply cost per unit.
+        data_tests:
+          - not_null
+
+      - name: gross_sales
+        description: Line sales value before discounts and taxes.
+        data_tests:
+          - not_null
+
+      - name: discount_amount
+        description: Gross sales minus net sales.
+        data_tests:
+          - not_null
+
+      - name: net_sales
+        description: >
+          Sales after discounts, before tax and return adjustments.
+        data_tests:
+          - not_null
+
+      - name: tax_amount
+        description: Tax-inclusive sales minus net sales.
+        data_tests:
+          - not_null
+
+      - name: total_sales_including_tax
+        description: Calculated sales amount including tax.
+        data_tests:
+          - not_null
+
+      - name: estimated_cogs
+        description: Quantity multiplied by reference supply cost.
+        data_tests:
+          - not_null
+
+      - name: estimated_gross_profit
+        description: Net sales minus estimated COGS.
+        data_tests:
+          - not_null
+
+      - name: estimated_gross_margin_rate
+        description: >
+          Estimated gross profit divided by net sales.
+          Non-additive measure. Recalculate at reporting grain.
+
+      - name: shipping_lead_days
+        description: Days between order and shipment.
+
+      - name: transit_days
+        description: Days between shipment and receipt.
+
+      - name: delivery_lead_days
+        description: Days between order and receipt.
+
+      - name: delivery_variance_days
+        description: Signed difference between receipt and commit dates.
+
+      - name: delay_days
+        description: Positive days beyond the committed delivery date.
+
+      - name: is_returned
+        description: Boolean indicator of a returned order line.
+        data_tests:
+          - not_null
+
+      - name: is_finished
+        description: Boolean indicator of a finished order line.
+        data_tests:
+          - not_null
+
+      - name: meets_commit_date
+        description: >
+          Indicates whether the recorded receipt date meets
+          the committed date. Use finished lines for fulfillment KPIs.
+
+
+  # ORDERS FACT
+
+  - name: fct_orders
+    description: >
+      Order-level financial and fulfillment fact table.
+      Financial measures reconcile to fct_sales.
+      Grain: one row per order.
+
+    columns:
+
+      - name: order_key
+        description: Unique order identifier.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: customer_key
+        description: Customer dimension foreign key.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_key
+
+      - name: customer_nation_key
+        description: Customer geography dimension foreign key.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_geography')
+                field: nation_key
+
+      - name: order_date_key
+        description: Order date dimension foreign key.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+      - name: order_date
+        description: Date the order was placed.
+
+      - name: order_status
+        description: Source order status code.
+
+      - name: order_priority
+        description: Order processing priority.
+
+      - name: clerk
+        description: Order processing clerk identifier.
+
+      - name: shipping_priority
+        description: Order shipping priority.
+
+      - name: order_line_count
+        description: Number of lines within the order.
+        data_tests:
+          - not_null
+
+      - name: distinct_product_count
+        description: >
+          Distinct products within the order.
+          Not additive across orders.
+
+      - name: distinct_supplier_count
+        description: >
+          Distinct suppliers within the order.
+          Not additive across orders.
+
+      - name: total_quantity
+        description: Total ordered units.
+        data_tests:
+          - not_null
+
+      - name: source_order_total_price
+        description: Original source order total including tax.
+        data_tests:
+          - not_null
+
+      - name: gross_sales
+        description: Total sales before discounts and taxes.
+        data_tests:
+          - not_null
+
+      - name: total_discount_amount
+        description: Sum of order-line discount amounts.
+        data_tests:
+          - not_null
+
+      - name: net_sales
+        description: Total sales after discounts and before tax and returns.
+        data_tests:
+          - not_null
+
+      - name: total_tax_amount
+        description: Sum of order-line tax amounts.
+        data_tests:
+          - not_null
+
+      - name: total_sales_including_tax
+        description: Calculated order total including tax.
+        data_tests:
+          - not_null
+
+      - name: estimated_cogs
+        description: Total estimated cost of goods sold.
+        data_tests:
+          - not_null
+
+      - name: estimated_gross_profit
+        description: Total estimated gross profit.
+        data_tests:
+          - not_null
+
+      - name: estimated_gross_margin_rate
+        description: >
+          Estimated gross profit divided by net sales.
+          Non-additive measure.
+
+      - name: returned_line_count
+        description: Number of returned order lines.
+
+      - name: returned_quantity
+        description: Ordered units associated with returned lines.
+
+      - name: returned_line_sales_value
+        description: >
+          Net sales associated with returned lines.
+          Does not represent actual refund amounts.
+
+      - name: finished_line_count
+        description: Number of finished order lines.
+
+      - name: on_time_finished_line_count
+        description: Number of finished lines meeting the commit date.
+
+      - name: late_finished_line_count
+        description: Number of finished lines exceeding the commit date.
+
+      - name: first_ship_date
+        description: Earliest recorded shipment date within the order.
+
+      - name: last_ship_date
+        description: Latest recorded shipment date within the order.
+
+      - name: last_receipt_date
+        description: Latest recorded receipt date within the order.
+
+      - name: avg_finished_delivery_lead_days
+        description: >
+          Average delivery lead time of finished lines.
+          Non-additive measure.
+
+      - name: max_finished_delay_days
+        description: Maximum delivery delay among finished lines.
+
+      - name: lines_with_missing_supply_cost
+        description: Number of lines missing reference supply costs.
+
+      - name: order_total_variance
+        description: >
+          Calculated order total minus source order total.
+          Expected to equal zero.
+        data_tests:
+          - not_null
+
+
+  # PRODUCT SUPPLY FACT
+
+  - name: fct_product_supply
+    description: >
+      Static supplier-product availability and cost fact table.
+      Does not represent historical inventory movements.
+      Grain: one row per product and supplier combination.
+
+    columns:
+
+      - name: part_key
+        description: Product dimension foreign key.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: part_key
+
+      - name: supplier_key
+        description: Supplier dimension foreign key.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_supplier')
+                field: supplier_key
+
+      - name: supplier_nation_key
+        description: Supplier geography dimension foreign key.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_geography')
+                field: nation_key
+
+      - name: available_quantity
+        description: Product quantity available from the supplier.
+        data_tests:
+          - not_null
+
+      - name: unit_supply_cost
+        description: Reference unit supply cost. Non-additive measure.
+        data_tests:
+          - not_null
+
+      - name: retail_price
+        description: Product reference retail price. Non-additive measure.
+        data_tests:
+          - not_null
+
+      - name: available_supply_value
+        description: >
+          Available quantity multiplied by unit supply cost.
+          Not historical inventory valuation.
+        data_tests:
+          - not_null

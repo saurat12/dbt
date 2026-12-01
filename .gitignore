@@ -11,3 +11,4 @@ logs/
 profiles.yml
 .venv/
 __pycache__/
+dbt_internal_packages/
