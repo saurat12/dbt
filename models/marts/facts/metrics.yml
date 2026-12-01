@@ -1,0 +1,168 @@
+
+version: 2
+
+metrics:
+
+  # PROFITABILITY KPIs
+
+  - name: estimated_gross_margin_rate
+    label: Estimated Gross Margin
+    description: >
+      Estimated gross profit as a proportion of net sales.
+      Calculated from aggregated financial amounts rather
+      than averaging individual order-line margins.
+      Excludes return adjustments.
+      Returns null when net sales are zero.
+    type: derived
+    expr: estimated_gross_profit / NULLIF(net_sales, 0)
+    input_metrics:
+      - name: estimated_gross_profit
+      - name: net_sales
+
+
+  # SALES KPIs
+
+  - name: average_order_value
+    label: Average Order Value
+    description: >
+      Net sales divided by distinct orders.
+      When filtered by product or supplier, represents matching
+      line sales per matching order rather than full basket value.
+    type: derived
+    expr: net_sales / NULLIF(total_orders, 0)
+    input_metrics:
+      - name: net_sales
+      - name: total_orders
+
+  - name: effective_discount_rate
+    label: Effective Discount Rate
+    description: >
+      Total discount amount as a proportion of gross sales.
+      Uses aggregated financial amounts rather than
+      averaging individual discount percentages.
+    type: derived
+    expr: total_discounts / NULLIF(gross_sales, 0)
+    input_metrics:
+      - name: total_discounts
+      - name: gross_sales
+
+  - name: average_selling_price
+    label: Average Selling Price
+    description: >
+      Net sales divided by total ordered units.
+      Represents the weighted average selling price
+      after discounts and before tax and return adjustments.
+    type: derived
+    expr: net_sales / NULLIF(units_ordered, 0)
+    input_metrics:
+      - name: net_sales
+      - name: units_ordered
+
+
+  # RETURN KPIs
+
+  - name: returned_line_rate
+    label: Returned Line Rate
+    description: >
+      Returned order lines as a proportion of all matching
+      order lines, including unfinished lines.
+    type: derived
+    expr: returned_lines / NULLIF(order_lines, 0)
+    input_metrics:
+      - name: returned_lines
+      - name: order_lines
+
+  - name: returned_unit_rate
+    label: Returned Unit Rate
+    description: >
+      Units associated with returned order lines as
+      a proportion of total ordered units.
+    type: derived
+    expr: returned_units / NULLIF(units_ordered, 0)
+    input_metrics:
+      - name: returned_units
+      - name: units_ordered
+
+
+  # FULFILLMENT KPIs
+
+  - name: on_time_delivery_rate
+    label: On-Time Delivery Rate
+    description: >
+      Proportion of classified finished order lines
+      meeting the committed delivery date.
+      Excludes unfinished lines and lines with unknown
+      delivery classifications.
+    type: derived
+    expr: on_time_finished_lines / NULLIF(classified_finished_lines, 0)
+    input_metrics:
+      - name: on_time_finished_lines
+      - name: classified_finished_lines
+
+  - name: late_delivery_rate
+    label: Late Delivery Rate
+    description: >
+      Proportion of classified finished order lines
+      exceeding the committed delivery date.
+      Excludes unfinished lines and lines with unknown
+      delivery classifications.
+    type: derived
+    expr: late_finished_lines / NULLIF(classified_finished_lines, 0)
+    input_metrics:
+      - name: late_finished_lines
+      - name: classified_finished_lines
+
+
+  # SALES GROWTH KPIs
+
+  - name: net_sales_growth_mom
+    label: Month-over-Month Net Sales Growth
+    description: >
+      Fractional change in net sales compared with the
+      previous calendar month.
+      Both months must be complete reporting periods.
+      Intended for monthly reporting.
+      Returns null when either comparison period is
+      incomplete or prior-period sales are missing or zero.
+    type: derived
+    expr: >
+      (current_month_sales - prior_month_sales)
+      / NULLIF(prior_month_sales, 0)
+    input_metrics:
+
+      - name: net_sales
+        alias: current_month_sales
+        filter: |
+          {{ Dimension('sales_calendar__is_complete_sales_month') }} = TRUE
+
+      - name: net_sales
+        alias: prior_month_sales
+        offset_window: 1 month
+        filter: |
+          {{ Dimension('sales_calendar__is_complete_sales_month') }} = TRUE
+
+  - name: net_sales_growth_yoy
+    label: Year-over-Year Net Sales Growth
+    description: >
+      Fractional change in net sales compared with the
+      previous calendar year.
+      Both years must be complete reporting periods.
+      Intended for annual reporting.
+      Returns null when either comparison period is
+      incomplete or prior-period sales are missing or zero.
+    type: derived
+    expr: >
+      (current_year_sales - prior_year_sales)
+      / NULLIF(prior_year_sales, 0)
+    input_metrics:
+
+      - name: net_sales
+        alias: current_year_sales
+        filter: |
+          {{ Dimension('sales_calendar__is_complete_sales_year') }} = TRUE
+
+      - name: net_sales
+        alias: prior_year_sales
+        offset_window: 1 year
+        filter: |
+          {{ Dimension('sales_calendar__is_complete_sales_year') }} = TRUE

@@ -3,20 +3,32 @@ version: 2
 
 models:
 
+  # CUSTOMER DIMENSION
+
   - name: dim_customer
     description: >
       Customer dimension enriched with geographic attributes.
       Grain: one row per customer.
 
+    semantic_model:
+      enabled: true
+      name: customers
+
     columns:
+
       - name: customer_key
         description: Unique customer identifier.
+        entity:
+          name: customer
+          type: primary
         data_tests:
           - not_null
           - unique
 
       - name: customer_name
         description: Customer name.
+        dimension:
+          type: categorical
         data_tests:
           - not_null
 
@@ -27,10 +39,14 @@ models:
         description: Customer contact number.
 
       - name: account_balance
-        description: Customer account balance. Negative values are permitted.
+        description: >
+          Customer account balance.
+          Negative values are permitted.
 
       - name: market_segment
         description: Customer business market segment.
+        dimension:
+          type: categorical
 
       - name: nation_key
         description: Customer nation identifier.
@@ -43,48 +59,74 @@ models:
 
       - name: nation_name
         description: Customer nation name.
+        dimension:
+          type: categorical
 
       - name: region_key
         description: Customer geographic region identifier.
 
       - name: region_name
         description: Customer geographic region name.
+        dimension:
+          type: categorical
 
       - name: customer_comment
         description: Additional customer comments.
 
+
+  # PRODUCT DIMENSION
 
   - name: dim_product
     description: >
       Product dimension containing descriptive product attributes.
       Grain: one row per product.
 
+    semantic_model:
+      enabled: true
+      name: products
+
     columns:
+
       - name: part_key
         description: Unique product identifier.
+        entity:
+          name: product
+          type: primary
         data_tests:
           - not_null
           - unique
 
       - name: part_name
         description: Product name.
+        dimension:
+          type: categorical
         data_tests:
           - not_null
 
       - name: manufacturer
         description: Product manufacturer.
+        dimension:
+          type: categorical
 
       - name: brand
         description: Product brand.
+        dimension:
+          type: categorical
 
       - name: part_type
         description: Product classification.
+        dimension:
+          type: categorical
 
       - name: part_size
         description: Numeric product size.
+        dimension:
+          type: categorical
 
       - name: container
         description: Product packaging type.
+        dimension:
+          type: categorical
 
       - name: retail_price
         description: Product reference retail price.
@@ -93,20 +135,32 @@ models:
         description: Additional product comments.
 
 
+  # SUPPLIER DIMENSION
+
   - name: dim_supplier
     description: >
       Supplier dimension enriched with geographic attributes.
       Grain: one row per supplier.
 
+    semantic_model:
+      enabled: true
+      name: suppliers
+
     columns:
+
       - name: supplier_key
         description: Unique supplier identifier.
+        entity:
+          name: supplier
+          type: primary
         data_tests:
           - not_null
           - unique
 
       - name: supplier_name
         description: Supplier name.
+        dimension:
+          type: categorical
         data_tests:
           - not_null
 
@@ -117,7 +171,9 @@ models:
         description: Supplier contact number.
 
       - name: account_balance
-        description: Supplier account balance. Negative values are permitted.
+        description: >
+          Supplier account balance.
+          Negative values are permitted.
 
       - name: nation_key
         description: Supplier nation identifier.
@@ -130,16 +186,22 @@ models:
 
       - name: nation_name
         description: Supplier nation name.
+        dimension:
+          type: categorical
 
       - name: region_key
         description: Supplier geographic region identifier.
 
       - name: region_name
         description: Supplier geographic region name.
+        dimension:
+          type: categorical
 
       - name: supplier_comment
         description: Additional supplier comments.
 
+
+  # GEOGRAPHIC DIMENSION
 
   - name: dim_geography
     description: >
@@ -147,6 +209,7 @@ models:
       Grain: one row per nation.
 
     columns:
+
       - name: nation_key
         description: Unique nation identifier.
         data_tests:
@@ -175,75 +238,119 @@ models:
         description: Additional region comments.
 
 
+  # DATE DIMENSION AND METRICFLOW TIME SPINE
+
   - name: dim_date
     description: >
       Continuous calendar dimension dynamically generated
       from all transactional date ranges.
       Uses complete calendar years and ISO week conventions.
+      Includes sales reporting completeness indicators
+      based on observed order date boundaries.
       Grain: one row per calendar date.
 
+    semantic_model:
+      enabled: true
+      name: calendar
+
+    time_spine:
+      standard_granularity_column: date_value
+
     columns:
+
       - name: date_key
         description: Numeric calendar key in YYYYMMDD format.
+        entity:
+          name: sales_calendar
+          type: primary
         data_tests:
           - not_null
           - unique
 
       - name: date_value
-        description: Calendar date.
+        description: Calendar date and daily MetricFlow time spine.
+        granularity: day
+        dimension:
+          type: time
         data_tests:
           - not_null
           - unique
 
       - name: calendar_year
         description: Calendar year.
+        dimension:
+          type: categorical
         data_tests:
           - not_null
 
       - name: calendar_quarter
         description: Calendar quarter number.
+        dimension:
+          type: categorical
 
       - name: quarter_name
         description: Calendar quarter label.
+        dimension:
+          type: categorical
 
       - name: calendar_month
         description: Calendar month number.
+        dimension:
+          type: categorical
 
       - name: month_name
         description: Calendar month name.
+        dimension:
+          type: categorical
 
       - name: month_short_name
         description: Abbreviated calendar month name.
 
       - name: year_month
         description: Calendar year and month in YYYY-MM format.
+        dimension:
+          type: categorical
 
       - name: year_month_key
         description: Numeric year-month sorting key.
 
       - name: year_quarter
         description: Combined calendar year and quarter label.
+        dimension:
+          type: categorical
 
       - name: iso_week_number
         description: ISO week number.
+        dimension:
+          type: categorical
 
       - name: iso_week_year
         description: Year associated with the ISO week.
+        dimension:
+          type: categorical
 
       - name: day_of_month
         description: Day number within the month.
+        dimension:
+          type: categorical
 
       - name: day_of_year
         description: Day number within the year.
 
       - name: day_of_week
         description: ISO weekday number with Monday as day one.
+        dimension:
+          type: categorical
 
       - name: day_name
         description: Abbreviated weekday name.
+        dimension:
+          type: categorical
 
       - name: is_weekend
         description: Boolean indicator of Saturday or Sunday.
+        dimension:
+          type: categorical
 
       - name: week_start_date
         description: Monday of the corresponding ISO week.
@@ -277,3 +384,45 @@ models:
 
       - name: is_year_end
         description: Boolean indicator of the final day of a year.
+
+
+      # SALES REPORTING COMPLETENESS
+
+      - name: is_within_sales_period
+        description: >
+          Indicates whether the calendar date falls within
+          the observed sales transaction date range.
+        dimension:
+          type: categorical
+        data_tests:
+          - not_null
+
+      - name: is_complete_sales_month
+        description: >
+          Indicates whether the entire calendar month falls
+          within the observed sales transaction date range.
+          Used to determine eligibility for monthly growth KPIs.
+        dimension:
+          type: categorical
+        data_tests:
+          - not_null
+
+      - name: is_complete_sales_quarter
+        description: >
+          Indicates whether the entire calendar quarter falls
+          within the observed sales transaction date range.
+          Used to determine eligibility for quarterly growth KPIs.
+        dimension:
+          type: categorical
+        data_tests:
+          - not_null
+
+      - name: is_complete_sales_year
+        description: >
+          Indicates whether the entire calendar year falls
+          within the observed sales transaction date range.
+          Used to determine eligibility for yearly growth KPIs.
+        dimension:
+          type: categorical
+        data_tests:
+          - not_null

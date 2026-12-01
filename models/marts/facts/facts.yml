@@ -12,10 +12,20 @@ models:
       Financial measures are inherited from the intermediate layer.
       Grain: one row per order and line number.
 
+    semantic_model:
+      enabled: true
+      name: sales_lines
+
+    primary_entity: sales_line
+    agg_time_dimension: order_date
+
     columns:
 
       - name: order_key
         description: Parent order identifier.
+        entity:
+          name: sales_order
+          type: foreign
         data_tests:
           - not_null
 
@@ -26,6 +36,9 @@ models:
 
       - name: customer_key
         description: Customer dimension foreign key.
+        entity:
+          name: customer
+          type: foreign
         data_tests:
           - not_null
           - relationships:
@@ -35,6 +48,9 @@ models:
 
       - name: part_key
         description: Product dimension foreign key.
+        entity:
+          name: product
+          type: foreign
         data_tests:
           - not_null
           - relationships:
@@ -44,6 +60,9 @@ models:
 
       - name: supplier_key
         description: Supplier dimension foreign key.
+        entity:
+          name: supplier
+          type: foreign
         data_tests:
           - not_null
           - relationships:
@@ -71,6 +90,9 @@ models:
 
       - name: order_date_key
         description: Order date dimension foreign key.
+        entity:
+          name: sales_calendar
+          type: foreign
         data_tests:
           - not_null
           - relationships:
@@ -107,36 +129,62 @@ models:
 
       - name: order_date
         description: Date the order was placed.
+        dimension:
+          type: time
+        granularity: day
 
       - name: ship_date
         description: Recorded shipment date.
+        dimension:
+          type: time
+        granularity: day
 
       - name: commit_date
         description: Committed delivery date.
+        dimension:
+          type: time
+        granularity: day
 
       - name: receipt_date
         description: Recorded receipt date.
+        dimension:
+          type: time
+        granularity: day
 
       - name: order_status
         description: Source order status code.
+        dimension:
+          type: categorical
 
       - name: order_priority
         description: Order processing priority.
+        dimension:
+          type: categorical
 
       - name: shipping_priority
         description: Order shipping priority.
+        dimension:
+          type: categorical
 
       - name: line_status
         description: Source order-line status code.
+        dimension:
+          type: categorical
 
       - name: return_flag
         description: Source return classification code.
+        dimension:
+          type: categorical
 
       - name: shipping_mode
         description: Transportation method.
+        dimension:
+          type: categorical
 
       - name: shipping_instruction
         description: Shipping and delivery instructions.
+        dimension:
+          type: categorical
 
       - name: quantity
         description: Number of units ordered. Additive measure.
@@ -215,11 +263,15 @@ models:
 
       - name: is_returned
         description: Boolean indicator of a returned order line.
+        dimension:
+          type: categorical
         data_tests:
           - not_null
 
       - name: is_finished
         description: Boolean indicator of a finished order line.
+        dimension:
+          type: categorical
         data_tests:
           - not_null
 
@@ -227,6 +279,234 @@ models:
         description: >
           Indicates whether the recorded receipt date meets
           the committed date. Use finished lines for fulfillment KPIs.
+        dimension:
+          type: categorical
+
+
+    # SALES AND FINANCIAL BASE METRICS
+
+    metrics:
+
+      - name: gross_sales
+        label: Gross Sales
+        description: Total sales before discounts and taxes.
+        type: simple
+        agg: sum
+        expr: gross_sales
+
+      - name: net_sales
+        label: Net Sales
+        description: >
+          Total sales after discounts, before tax and return adjustments.
+        type: simple
+        agg: sum
+        expr: net_sales
+
+      - name: total_discounts
+        label: Total Discounts
+        description: Total discount amount applied to order lines.
+        type: simple
+        agg: sum
+        expr: discount_amount
+
+      - name: total_tax
+        label: Total Tax
+        description: Total calculated tax amount.
+        type: simple
+        agg: sum
+        expr: tax_amount
+
+      - name: sales_including_tax
+        label: Sales Including Tax
+        description: Total sales after discounts and including tax.
+        type: simple
+        agg: sum
+        expr: total_sales_including_tax
+
+      - name: estimated_cogs
+        label: Estimated COGS
+        description: >
+          Estimated cost of goods sold using ordered quantity
+          and reference supply cost. Not historical actual cost.
+        type: simple
+        agg: sum
+        expr: estimated_cogs
+
+      - name: estimated_gross_profit
+        label: Estimated Gross Profit
+        description: >
+          Net sales minus estimated cost of goods sold,
+          before return adjustments.
+        type: simple
+        agg: sum
+        expr: estimated_gross_profit
+
+
+      # ORDER AND CUSTOMER METRICS
+
+      - name: units_ordered
+        label: Units Ordered
+        description: Total product units ordered.
+        type: simple
+        agg: sum
+        expr: quantity
+
+      - name: total_orders
+        label: Total Orders
+        description: Distinct orders represented by matching order lines.
+        type: simple
+        agg: count_distinct
+        expr: order_key
+
+      - name: purchasing_customers
+        label: Purchasing Customers
+        description: Distinct customers represented by matching order lines.
+        type: simple
+        agg: count_distinct
+        expr: customer_key
+
+      - name: order_lines
+        label: Order Lines
+        description: Total number of order lines.
+        type: simple
+        agg: sum
+        expr: "1"
+
+
+      # RETURN METRICS
+
+      - name: returned_lines
+        label: Returned Lines
+        description: Number of order lines classified as returned.
+        type: simple
+        agg: sum
+        expr: >
+          CASE
+            WHEN is_returned THEN 1
+            ELSE 0
+          END
+
+      - name: returned_units
+        label: Returned Units
+        description: Ordered units associated with returned lines.
+        type: simple
+        agg: sum
+        expr: >
+          CASE
+            WHEN is_returned THEN quantity
+            ELSE 0
+          END
+
+      - name: returned_line_sales_value
+        label: Returned Line Sales Value
+        description: >
+          Net sales associated with returned order lines.
+          Does not represent actual refund amounts.
+        type: simple
+        agg: sum
+        expr: >
+          CASE
+            WHEN is_returned THEN net_sales
+            ELSE 0
+          END
+
+
+      # FULFILLMENT METRICS
+
+      - name: finished_lines
+        label: Finished Lines
+        description: Number of finished order lines.
+        type: simple
+        agg: sum
+        expr: >
+          CASE
+            WHEN is_finished THEN 1
+            ELSE 0
+          END
+
+      - name: classified_finished_lines
+        label: Classified Finished Lines
+        description: >
+          Finished order lines with a known on-time
+          or late delivery classification.
+        type: simple
+        agg: sum
+        expr: >
+          CASE
+            WHEN is_finished
+              AND meets_commit_date IS NOT NULL
+            THEN 1
+            ELSE 0
+          END
+
+      - name: on_time_finished_lines
+        label: On-Time Finished Lines
+        description: >
+          Finished order lines meeting the committed delivery date.
+        type: simple
+        agg: sum
+        expr: >
+          CASE
+            WHEN is_finished
+              AND meets_commit_date = TRUE
+            THEN 1
+            ELSE 0
+          END
+
+      - name: late_finished_lines
+        label: Late Finished Lines
+        description: >
+          Finished order lines exceeding the committed delivery date.
+        type: simple
+        agg: sum
+        expr: >
+          CASE
+            WHEN is_finished
+              AND meets_commit_date = FALSE
+            THEN 1
+            ELSE 0
+          END
+
+
+      # SHIPPING METRICS
+
+      - name: avg_finished_transit_days
+        label: Average Transit Days
+        description: >
+          Average shipment-to-receipt duration
+          across finished order lines.
+        type: simple
+        agg: average
+        expr: >
+          CASE
+            WHEN is_finished THEN transit_days
+          END
+
+      - name: avg_finished_delivery_lead_days
+        label: Average Delivery Lead Days
+        description: >
+          Average order-to-receipt duration
+          across finished order lines.
+        type: simple
+        agg: average
+        expr: >
+          CASE
+            WHEN is_finished THEN delivery_lead_days
+          END
+
+      - name: avg_late_delivery_days
+        label: Average Late Delivery Days
+        description: >
+          Average delay among finished order lines
+          that exceeded their committed delivery date.
+        type: simple
+        agg: average
+        expr: >
+          CASE
+            WHEN is_finished
+              AND meets_commit_date = FALSE
+            THEN delay_days
+          END
 
 
   # ORDERS FACT
@@ -237,16 +517,28 @@ models:
       Financial measures reconcile to fct_sales.
       Grain: one row per order.
 
+    semantic_model:
+      enabled: true
+      name: orders
+
+    agg_time_dimension: order_date
+
     columns:
 
       - name: order_key
         description: Unique order identifier.
+        entity:
+          name: sales_order
+          type: primary
         data_tests:
           - not_null
           - unique
 
       - name: customer_key
         description: Customer dimension foreign key.
+        entity:
+          name: customer
+          type: foreign
         data_tests:
           - not_null
           - relationships:
@@ -265,6 +557,9 @@ models:
 
       - name: order_date_key
         description: Order date dimension foreign key.
+        entity:
+          name: sales_calendar
+          type: foreign
         data_tests:
           - not_null
           - relationships:
@@ -274,18 +569,29 @@ models:
 
       - name: order_date
         description: Date the order was placed.
+        dimension:
+          type: time
+        granularity: day
 
       - name: order_status
         description: Source order status code.
+        dimension:
+          type: categorical
 
       - name: order_priority
         description: Order processing priority.
+        dimension:
+          type: categorical
 
       - name: clerk
         description: Order processing clerk identifier.
+        dimension:
+          type: categorical
 
       - name: shipping_priority
         description: Order shipping priority.
+        dimension:
+          type: categorical
 
       - name: order_line_count
         description: Number of lines within the order.
@@ -374,12 +680,21 @@ models:
 
       - name: first_ship_date
         description: Earliest recorded shipment date within the order.
+        dimension:
+          type: time
+        granularity: day
 
       - name: last_ship_date
         description: Latest recorded shipment date within the order.
+        dimension:
+          type: time
+        granularity: day
 
       - name: last_receipt_date
         description: Latest recorded receipt date within the order.
+        dimension:
+          type: time
+        granularity: day
 
       - name: avg_finished_delivery_lead_days
         description: >
@@ -398,6 +713,28 @@ models:
           Expected to equal zero.
         data_tests:
           - not_null
+
+
+    # ORDER-LEVEL BASE METRICS
+
+    metrics:
+
+      - name: order_header_count
+        label: Order Header Count
+        description: >
+          Number of order headers across all statuses.
+          Supports order-level analysis such as by clerk.
+        type: simple
+        agg: sum
+        expr: "1"
+
+      - name: order_header_customers
+        label: Order Header Customers
+        description: >
+          Distinct customers represented in the order-level fact.
+        type: simple
+        agg: count_distinct
+        expr: customer_key
 
 
   # PRODUCT SUPPLY FACT

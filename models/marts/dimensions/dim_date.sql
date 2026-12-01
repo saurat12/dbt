@@ -1,13 +1,23 @@
 
 {{ config(materialized='table') }}
 
-WITH source_dates AS (
+WITH sales_boundaries AS (
 
     SELECT
-        MIN(order_date) AS min_date,
-        MAX(order_date) AS max_date
+        MIN(order_date)::DATE AS first_order_date,
+        MAX(order_date)::DATE AS last_order_date
 
     FROM {{ ref('stg_orders') }}
+
+),
+
+source_dates AS (
+
+    SELECT
+        first_order_date AS min_date,
+        last_order_date AS max_date
+
+    FROM sales_boundaries
 
     UNION ALL
 
@@ -69,6 +79,8 @@ date_spine AS (
 
 SELECT
 
+    -- Calendar identifiers
+
     TO_NUMBER(TO_CHAR(date_value, 'YYYYMMDD'))
         AS date_key,
 
@@ -104,6 +116,8 @@ SELECT
         QUARTER(date_value)
     ) AS year_quarter,
 
+    -- Week and day attributes
+
     WEEKISO(date_value)
         AS iso_week_number,
 
@@ -124,6 +138,8 @@ SELECT
 
     DAYOFWEEKISO(date_value) IN (6, 7)
         AS is_weekend,
+
+    -- Period boundaries
 
     DATEADD(
         'day',
@@ -155,6 +171,8 @@ SELECT
     LAST_DAY(date_value, 'year')
         AS year_end_date,
 
+    -- Calendar period indicators
+
     date_value = LAST_DAY(date_value, 'month')
         AS is_month_end,
 
@@ -162,6 +180,46 @@ SELECT
         AS is_quarter_end,
 
     date_value = LAST_DAY(date_value, 'year')
-        AS is_year_end
+        AS is_year_end,
+
+    -- Sales reporting completeness indicators
+
+    COALESCE(
+        date_value BETWEEN
+            sb.first_order_date AND sb.last_order_date,
+        FALSE
+    ) AS is_within_sales_period,
+
+    COALESCE(
+        DATE_TRUNC('month', date_value)::DATE
+            >= sb.first_order_date
+
+        AND LAST_DAY(date_value, 'month')
+            <= sb.last_order_date,
+
+        FALSE
+    ) AS is_complete_sales_month,
+
+    COALESCE(
+        DATE_TRUNC('quarter', date_value)::DATE
+            >= sb.first_order_date
+
+        AND LAST_DAY(date_value, 'quarter')
+            <= sb.last_order_date,
+
+        FALSE
+    ) AS is_complete_sales_quarter,
+
+    COALESCE(
+        DATE_TRUNC('year', date_value)::DATE
+            >= sb.first_order_date
+
+        AND LAST_DAY(date_value, 'year')
+            <= sb.last_order_date,
+
+        FALSE
+    ) AS is_complete_sales_year
 
 FROM date_spine
+
+CROSS JOIN sales_boundaries AS sb
