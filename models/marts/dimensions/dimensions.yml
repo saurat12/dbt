@@ -112,6 +112,8 @@ models:
         description: Product brand.
         dimension:
           type: categorical
+        data_tests: 
+          - not_null
 
       - name: part_type
         description: Product classification.
