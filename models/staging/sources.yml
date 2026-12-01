@@ -2,48 +2,51 @@
 version: 2
 
 sources:
-  - name: tpcds
-    description: "TPC-DS retail benchmark dataset"
-    database: SNOWFLAKE_SAMPLE_DATA
-    schema: TPCDS_SF10TCL
+
+  - name: tpch
+
+    database: "{{ var('source_database') }}"
+    schema: "{{ var('source_schema') }}"
+
+    description: >
+      Configurable TPC-H-compatible source dataset
+      containing customer, order, product, supplier,
+      geographic and supply information.
 
     tables:
-      # Sales
-      - name: STORE_SALES
-      - name: CATALOG_SALES
-      - name: WEB_SALES
 
-      # Returns
-      - name: STORE_RETURNS
-      - name: CATALOG_RETURNS
-      - name: WEB_RETURNS
+      - name: customer
+        identifier: CUSTOMER
+        description: Customer master data and market segments.
 
-      # Inventory
-      - name: INVENTORY
+      - name: orders
+        identifier: ORDERS
+        description: Order-level transactional data.
 
-      # Customer dimensions
-      - name: CUSTOMER
-      - name: CUSTOMER_ADDRESS
-      - name: CUSTOMER_DEMOGRAPHICS
-      - name: HOUSEHOLD_DEMOGRAPHICS
+      - name: lineitem
+        identifier: LINEITEM
+        description: >
+          Order-line details including quantities, prices,
+          discounts, taxes, return flags and shipping dates.
 
-      # Product dimensions
-      - name: ITEM
+      - name: part
+        identifier: PART
+        description: Product master data and attributes.
 
-      # Time dimensions
-      - name: DATE_DIM
-      - name: TIME_DIM
+      - name: partsupp
+        identifier: PARTSUPP
+        description: >
+          Product-supplier relationships, available quantities
+          and unit supply costs.
 
-      # Store and channel dimensions
-      - name: STORE
-      - name: CATALOG_PAGE
-      - name: WEB_PAGE
-      - name: WEB_SITE
-      - name: PROMOTION
+      - name: supplier
+        identifier: SUPPLIER
+        description: Supplier master data.
 
-      # Other supporting dimensions
-      - name: REASON
-      - name: CALL_CENTER
-      - name: WAREHOUSE
-      - name: INCOME_BAND
-      - name: SHIP_MODE
+      - name: nation
+        identifier: NATION
+        description: Nation-level geographic reference data.
+
+      - name: region
+        identifier: REGION
+        description: Region-level geographic reference data.

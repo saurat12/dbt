@@ -1,0 +1,357 @@
+
+version: 2
+
+models:
+
+  - name: mart_sales_performance
+    description: >
+      Daily sales, financial and return performance.
+      Grain: one row per order date with sales activity.
+
+    columns:
+      - name: order_date_key
+        description: Order date dimension key.
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+
+      - name: order_date
+        description: Date orders were placed.
+        data_tests:
+          - not_null
+
+      - {name: calendar_year, description: Calendar year.}
+      - {name: calendar_quarter, description: Calendar quarter.}
+      - {name: calendar_month, description: Calendar month number.}
+      - {name: month_name, description: Calendar month name.}
+      - {name: year_month, description: Calendar year-month label.}
+      - {name: year_month_key, description: Numeric year-month sorting key.}
+
+      - name: total_orders
+        description: Number of orders placed on the date.
+        data_tests:
+          - not_null
+
+      - name: distinct_customers
+        description: >
+          Unique purchasing customers on the date.
+          Not additive across dates.
+
+      - {name: total_order_lines, description: Total order lines.}
+      - {name: total_quantity, description: Total ordered units.}
+      - {name: gross_sales, description: Sales before discounts and tax.}
+      - {name: total_discount_amount, description: Total discount amount.}
+
+      - name: net_sales
+        description: Sales after discounts and before taxes and returns.
+        data_tests:
+          - not_null
+
+      - {name: total_tax_amount, description: Total calculated tax.}
+      - {name: total_sales_including_tax, description: Sales including tax.}
+      - {name: estimated_cogs, description: Estimated cost of goods sold.}
+      - {name: estimated_gross_profit, description: Net sales minus estimated COGS.}
+
+      - name: average_order_value
+        description: Net sales divided by total orders. Non-additive.
+
+      - name: estimated_gross_margin_rate
+        description: Estimated gross profit divided by net sales. Non-additive.
+
+      - name: effective_discount_rate
+        description: Total discounts divided by gross sales. Non-additive.
+
+      - {name: returned_line_count, description: Number of returned order lines.}
+      - {name: returned_quantity, description: Quantity associated with returned lines.}
+
+      - name: returned_line_sales_value
+        description: Net sales associated with returned lines, not actual refunds.
+
+      - name: returned_line_rate
+        description: Returned lines divided by total order lines.
+
+
+  - name: mart_customer_performance
+    description: >
+      Observed lifetime customer performance and RFM measures.
+      Includes customers without order history.
+      Grain: one row per customer.
+
+    columns:
+      - name: customer_key
+        description: Unique customer identifier.
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_key
+
+      - {name: customer_name, description: Customer name.}
+      - {name: market_segment, description: Customer business segment.}
+      - {name: nation_key, description: Customer nation identifier.}
+      - {name: nation_name, description: Customer nation name.}
+      - {name: region_key, description: Customer region identifier.}
+      - {name: region_name, description: Customer region name.}
+      - {name: account_balance, description: Source customer account balance.}
+
+      - name: analysis_date
+        description: Latest available order date used for recency.
+        data_tests:
+          - not_null
+
+      - {name: first_order_date, description: Earliest observed customer order date.}
+      - {name: last_order_date, description: Latest observed customer order date.}
+
+      - name: recency_days
+        description: Days since the last order relative to analysis date.
+
+      - name: observed_customer_lifespan_days
+        description: Days between first and last observed orders.
+
+      - {name: total_orders, description: Total observed customer orders.}
+      - {name: total_order_lines, description: Total customer order lines.}
+      - {name: total_quantity, description: Total ordered units.}
+      - {name: gross_sales, description: Observed lifetime gross sales.}
+      - {name: total_discount_amount, description: Observed lifetime discounts.}
+
+      - name: lifetime_net_sales
+        description: >
+          Observed historical net sales before return adjustments.
+          Not predicted customer lifetime value.
+        data_tests:
+          - not_null
+
+      - {name: estimated_cogs, description: Observed lifetime estimated COGS.}
+
+      - name: lifetime_estimated_gross_profit
+        description: Observed lifetime estimated gross profit.
+
+      - {name: average_order_value, description: Net sales divided by total orders.}
+      - {name: estimated_gross_margin_rate, description: Estimated profit divided by net sales.}
+      - {name: returned_line_count, description: Number of returned lines.}
+      - {name: returned_quantity, description: Quantity associated with returned lines.}
+      - {name: returned_line_sales_value, description: Sales value associated with returned lines.}
+      - {name: returned_line_rate, description: Returned lines divided by total lines.}
+
+      - name: has_order_history
+        description: Indicates at least one observed order.
+        data_tests:
+          - not_null
+
+      - name: is_repeat_customer
+        description: Indicates more than one observed order.
+        data_tests:
+          - not_null
+
+
+  - name: mart_product_performance
+    description: >
+      Monthly product sales, profitability and return performance.
+      Grain: one row per product and order month with sales activity.
+
+    columns:
+      - name: part_key
+        description: Product dimension key.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: part_key
+
+      - {name: part_name, description: Product name.}
+      - {name: manufacturer, description: Product manufacturer.}
+      - {name: brand, description: Product brand.}
+      - {name: part_type, description: Product classification.}
+      - {name: part_size, description: Numeric product size.}
+      - {name: container, description: Product packaging type.}
+      - {name: retail_price, description: Reference retail price.}
+
+      - name: month_start_date
+        description: First day of the order month.
+        data_tests:
+          - not_null
+
+      - {name: calendar_year, description: Calendar year.}
+      - {name: calendar_month, description: Calendar month number.}
+      - {name: total_order_lines, description: Number of product order lines.}
+
+      - name: distinct_orders
+        description: Unique orders within the product-month grain. Non-additive.
+
+      - name: distinct_customers
+        description: Unique customers within the product-month grain. Non-additive.
+
+      - {name: total_quantity, description: Total ordered product units.}
+      - {name: gross_sales, description: Total product gross sales.}
+      - {name: total_discount_amount, description: Total product discounts.}
+
+      - name: net_sales
+        description: Product sales after discounts and before tax and returns.
+        data_tests:
+          - not_null
+
+      - {name: estimated_cogs, description: Estimated product COGS.}
+      - {name: estimated_gross_profit, description: Estimated product gross profit.}
+      - {name: estimated_gross_margin_rate, description: Estimated profit divided by net sales.}
+      - {name: average_net_selling_price, description: Net sales divided by total quantity.}
+      - {name: returned_line_count, description: Number of returned product lines.}
+      - {name: returned_quantity, description: Product quantity associated with returns.}
+      - {name: returned_line_sales_value, description: Net sales associated with returned lines.}
+      - {name: returned_line_rate, description: Returned lines divided by total lines.}
+      - {name: negative_profit_line_count, description: Lines with negative estimated gross profit.}
+      - {name: negative_profit_line_rate, description: Negative profit lines divided by total lines.}
+
+
+  - name: mart_supplier_performance
+    description: >
+      Monthly sales, estimated profitability and fulfillment
+      associated with suppliers. Does not establish causal
+      responsibility for delays or returns.
+      Grain: one row per supplier and order month.
+
+    columns:
+      - name: supplier_key
+        description: Supplier dimension key.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_supplier')
+                field: supplier_key
+
+      - {name: supplier_name, description: Supplier name.}
+      - {name: nation_key, description: Supplier nation identifier.}
+      - {name: nation_name, description: Supplier nation name.}
+      - {name: region_key, description: Supplier region identifier.}
+      - {name: region_name, description: Supplier region name.}
+
+      - name: month_start_date
+        description: First day of the order month.
+        data_tests:
+          - not_null
+
+      - {name: calendar_year, description: Calendar year.}
+      - {name: calendar_month, description: Calendar month number.}
+      - {name: total_order_lines, description: Number of associated order lines.}
+      - {name: distinct_orders, description: Unique orders within the supplier-month grain.}
+      - {name: distinct_products, description: Unique products within the supplier-month grain.}
+      - {name: total_quantity, description: Total ordered units.}
+
+      - name: net_sales
+        description: Net sales associated with the supplier.
+        data_tests:
+          - not_null
+
+      - {name: estimated_cogs, description: Estimated costs associated with the supplier.}
+      - {name: estimated_gross_profit, description: Estimated associated gross profit.}
+      - {name: estimated_gross_margin_rate, description: Estimated profit divided by net sales.}
+      - {name: weighted_average_unit_supply_cost, description: Estimated COGS divided by quantity.}
+      - {name: returned_line_count, description: Number of associated returned lines.}
+      - {name: returned_line_rate, description: Returned lines divided by total lines.}
+      - {name: finished_line_count, description: Number of finished order lines.}
+      - {name: on_time_finished_line_count, description: Finished lines meeting the commit date.}
+      - {name: late_finished_line_count, description: Finished lines exceeding the commit date.}
+
+      - name: on_time_delivery_rate
+        description: On-time finished lines divided by classified finished lines.
+
+      - {name: delivery_lead_observation_count, description: Finished lines with delivery lead times.}
+      - {name: total_finished_delivery_lead_days, description: Sum of finished delivery lead times.}
+      - {name: total_late_delay_days, description: Sum of delays for late finished lines.}
+      - {name: average_finished_delivery_lead_days, description: Average observed finished delivery lead time.}
+      - {name: average_late_delay_days, description: Average delay among late finished lines.}
+
+
+  - name: mart_shipping_performance
+    description: >
+      Monthly delivery performance for finished order lines.
+      Grain: one row per receipt month and shipping mode.
+
+    columns:
+      - name: month_start_date
+        description: First day of the receipt month.
+        data_tests:
+          - not_null
+
+      - {name: calendar_year, description: Calendar year.}
+      - {name: calendar_month, description: Calendar month number.}
+
+      - name: shipping_mode
+        description: Transportation method.
+        data_tests:
+          - not_null
+
+      - {name: finished_line_count, description: Number of finished order lines.}
+      - {name: total_quantity, description: Ordered quantity associated with finished lines.}
+      - {name: on_time_line_count, description: Finished lines meeting the commit date.}
+      - {name: late_line_count, description: Finished lines exceeding the commit date.}
+      - {name: unclassified_line_count, description: Finished lines without delivery classification.}
+      - {name: on_time_delivery_rate, description: On-time lines divided by classified lines.}
+      - {name: late_delivery_rate, description: Late lines divided by classified lines.}
+      - {name: total_shipping_lead_days, description: Sum of shipping lead times.}
+      - {name: shipping_lead_observation_count, description: Number of observed shipping lead times.}
+      - {name: average_shipping_lead_days, description: Average observed shipping lead time.}
+      - {name: total_transit_days, description: Sum of transit durations.}
+      - {name: transit_observation_count, description: Number of observed transit durations.}
+      - {name: average_transit_days, description: Average observed transit duration.}
+      - {name: total_delivery_lead_days, description: Sum of delivery lead times.}
+      - {name: delivery_lead_observation_count, description: Number of observed delivery lead times.}
+      - {name: average_delivery_lead_days, description: Average observed delivery lead time.}
+      - {name: total_late_delay_days, description: Sum of delays among late lines.}
+      - {name: average_late_delay_days, description: Average delay among late lines.}
+      - {name: maximum_delay_days, description: Largest recorded delivery delay.}
+      - {name: returned_line_count, description: Returned lines among finished lines.}
+      - {name: returned_line_rate, description: Returned lines divided by finished lines.}
+
+
+  - name: mart_product_supply
+    description: >
+      Static product supply availability, supplier concentration
+      and reference unit cost analysis.
+      Not a historical inventory snapshot.
+      Grain: one row per product.
+
+    columns:
+      - name: part_key
+        description: Unique product identifier.
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: part_key
+
+      - {name: part_name, description: Product name.}
+      - {name: manufacturer, description: Product manufacturer.}
+      - {name: brand, description: Product brand.}
+      - {name: part_type, description: Product classification.}
+      - {name: part_size, description: Numeric product size.}
+      - {name: container, description: Product packaging type.}
+      - {name: retail_price, description: Reference retail price.}
+      - {name: total_suppliers, description: Number of associated suppliers.}
+      - {name: suppliers_with_available_stock, description: Suppliers with positive availability.}
+      - {name: total_available_quantity, description: Total available supplier quantity.}
+      - {name: total_available_supply_value, description: Total estimated available supply value.}
+      - {name: minimum_unit_supply_cost, description: Lowest associated unit supply cost.}
+      - {name: maximum_unit_supply_cost, description: Highest associated unit supply cost.}
+      - {name: average_unit_supply_cost, description: Unweighted average supplier unit cost.}
+
+      - name: weighted_average_unit_supply_cost
+        description: Available supply value divided by available quantity.
+
+      - name: unit_supply_cost_spread
+        description: Difference between maximum and minimum unit supply cost.
+
+      - name: largest_supplier_supply_share
+        description: Largest supplier quantity divided by total available quantity.
+
+      - {name: is_single_source_product, description: Indicates exactly one associated supplier.}
+      - {name: has_no_available_supply, description: Indicates zero available supplier quantity.}
