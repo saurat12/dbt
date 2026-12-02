@@ -602,11 +602,15 @@ models:
         description: >
           Distinct products within the order.
           Not additive across orders.
+        data_tests:
+          - not_null
 
       - name: distinct_supplier_count
         description: >
           Distinct suppliers within the order.
           Not additive across orders.
+        data_tests:
+          - not_null
 
       - name: total_quantity
         description: Total ordered units.
@@ -660,23 +664,35 @@ models:
 
       - name: returned_line_count
         description: Number of returned order lines.
+        data_tests:
+          - not_null
 
       - name: returned_quantity
         description: Ordered units associated with returned lines.
+        data_tests:
+          - not_null
 
       - name: returned_line_sales_value
         description: >
           Net sales associated with returned lines.
           Does not represent actual refund amounts.
+        data_tests:
+          - not_null
 
       - name: finished_line_count
         description: Number of finished order lines.
+        data_tests:
+          - not_null
 
       - name: on_time_finished_line_count
         description: Number of finished lines meeting the commit date.
+        data_tests:
+          - not_null
 
       - name: late_finished_line_count
         description: Number of finished lines exceeding the commit date.
+        data_tests:
+          - not_null
 
       - name: first_ship_date
         description: Earliest recorded shipment date within the order.
@@ -706,6 +722,8 @@ models:
 
       - name: lines_with_missing_supply_cost
         description: Number of lines missing reference supply costs.
+        data_tests:
+          - not_null
 
       - name: order_total_variance
         description: >

@@ -397,12 +397,18 @@ models:
 
       - name: distinct_product_count
         description: Number of distinct products within the order.
+        data_tests:
+          - not_null
 
       - name: distinct_supplier_count
         description: Number of distinct suppliers within the order.
+        data_tests:
+          - not_null
 
       - name: total_quantity
         description: Total ordered units.
+        data_tests:
+          - not_null
 
       - name: gross_sales
         description: Sum of line-level gross sales.
@@ -411,6 +417,8 @@ models:
 
       - name: total_discount_amount
         description: Sum of line-level discount amounts.
+        data_tests:
+          - not_null
 
       - name: net_sales
         description: Total sales after discounts and before tax and returns.
@@ -419,6 +427,8 @@ models:
 
       - name: total_tax_amount
         description: Sum of line-level tax amounts.
+        data_tests:
+          - not_null
 
       - name: total_sales_including_tax
         description: Sum of tax-inclusive line totals.
@@ -442,26 +452,40 @@ models:
 
       - name: returned_line_count
         description: Number of returned order lines.
+        data_tests:
+          - not_null
 
       - name: returned_quantity
         description: Ordered quantity associated with returned lines.
+        data_tests:
+          - not_null
 
       - name: returned_line_sales_value
         description: >
           Net sales value associated with returned lines.
           Does not represent confirmed refund amounts.
+        data_tests:
+          - not_null
 
       - name: finished_line_count
         description: Number of finished order lines.
+        data_tests:
+          - not_null
 
       - name: on_time_finished_line_count
         description: Finished lines received by the committed date.
+        data_tests:
+          - not_null
 
       - name: late_finished_line_count
         description: Finished lines received after the committed date.
+        data_tests:
+          - not_null
 
       - name: lines_with_missing_supply_cost
         description: Number of lines without reference supply costs.
+        data_tests:
+          - not_null
 
       - name: first_ship_date
         description: Earliest recorded shipment date within the order.

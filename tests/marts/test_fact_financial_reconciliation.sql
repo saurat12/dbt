@@ -159,12 +159,6 @@ reconciliation AS (
                 THEN 'LATE_LINE_COUNT_MISMATCH'
 
             WHEN NOT EQUAL_NULL(
-                o.total_sales_including_tax,
-                o.source_order_total_price
-            )
-                THEN 'SOURCE_ORDER_TOTAL_MISMATCH'
-
-            WHEN NOT EQUAL_NULL(
                 o.order_total_variance,
                 0
             )

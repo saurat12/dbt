@@ -1,26 +1,37 @@
 
+WITH reconciliation AS (
+
+    SELECT
+        COALESCE(o.order_key, f.order_key)
+            AS order_key,
+
+        CASE
+
+            WHEN o.order_key IS NULL
+                THEN 'MISSING_SOURCE_ORDER'
+
+            WHEN f.order_key IS NULL
+                THEN 'MISSING_FINANCIAL_ORDER'
+
+            WHEN f.order_total_variance IS NULL
+                THEN 'NULL_ORDER_TOTAL_VARIANCE'
+
+            WHEN f.order_total_variance <> 0
+                THEN 'ORDER_TOTAL_MISMATCH'
+
+        END AS validation_issue
+
+    FROM {{ ref('stg_orders') }} AS o
+
+    FULL OUTER JOIN {{ ref('int_order_financials') }} AS f
+        ON o.order_key = f.order_key
+
+)
+
 SELECT
-    o.order_key,
-    o.order_total_price AS source_order_total_price,
-    f.total_sales_including_tax AS calculated_order_total,
+    order_key,
+    validation_issue
 
-    f.total_sales_including_tax - o.order_total_price
-        AS order_total_variance
+FROM reconciliation
 
-FROM {{ ref('stg_orders') }} AS o
-
-FULL OUTER JOIN {{ ref('int_order_financials') }} AS f
-    ON o.order_key = f.order_key
-
-WHERE o.order_key IS NULL
-
-    OR f.order_key IS NULL
-
-    OR o.order_total_price IS NULL
-
-    OR f.total_sales_including_tax IS NULL
-
-    OR NOT EQUAL_NULL(
-        o.order_total_price,
-        f.total_sales_including_tax
-    )
+WHERE validation_issue IS NOT NULL

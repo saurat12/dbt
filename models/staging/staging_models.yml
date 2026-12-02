@@ -64,6 +64,8 @@ models:
 
 
   # ORDERS
+        data_tests:
+          - not_null
   - name: stg_orders
     description: >
       Standardized order header data.
@@ -314,6 +316,8 @@ models:
 
 
   # PARTSUPP
+        data_tests:
+          - not_null
   - name: stg_partsupp
     description: >
       Standardized product-supplier relationship data.
@@ -355,6 +359,8 @@ models:
 
 
   # SUPPLIER
+        data_tests:
+          - not_null
   - name: stg_supplier
     description: >
       Standardized supplier master data.
@@ -403,6 +409,8 @@ models:
 
 
   # NATION
+        data_tests:
+          - not_null
   - name: stg_nation
     description: >
       Standardized nation reference data.
@@ -435,6 +443,8 @@ models:
 
 
   # REGION
+        data_tests:
+          - not_null
   - name: stg_region
     description: >
       Standardized geographic region reference data.
@@ -455,3 +465,5 @@ models:
 
       - name: region_comment
         description: Additional geographic region comments.
+        data_tests:
+          - not_null
