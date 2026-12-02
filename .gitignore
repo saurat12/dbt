@@ -1,7 +1,10 @@
-# you shouldn't commit these into source control
-# these are the default directory names, adjust/add to fit your needs
+# You shouldn't commit these into source control
+# These are the default directory names, adjust/add to fit your needs
+
+# dbt generated directories
 target/
 dbt_packages/
+dbt_modules/
 logs/
 
 # Local credentials and environment
@@ -9,6 +12,20 @@ logs/
 .env.*
 !.env.example
 profiles.yml
+
+# Python virtual environments
 .venv/
+venv/
+
+# Python cache files
 __pycache__/
+*.py[cod]
+
+# IDE and editor files
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
 dbt_internal_packages/
