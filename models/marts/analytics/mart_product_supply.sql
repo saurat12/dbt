@@ -65,16 +65,18 @@ SELECT
     a.maximum_unit_supply_cost,
     a.average_unit_supply_cost,
 
-    a.total_available_supply_value
-        / NULLIF(a.total_available_quantity, 0)
-        AS weighted_average_unit_supply_cost,
+    {{ retail_iq_safe_divide(
+        'a.total_available_supply_value',
+        'a.total_available_quantity'
+    ) }} AS weighted_average_unit_supply_cost,
 
     a.maximum_unit_supply_cost - a.minimum_unit_supply_cost
         AS unit_supply_cost_spread,
 
-    a.largest_supplier_available_quantity
-        / NULLIF(a.total_available_quantity, 0)
-        AS largest_supplier_supply_share,
+    {{ retail_iq_safe_divide(
+        'a.largest_supplier_available_quantity',
+        'a.total_available_quantity'
+    ) }} AS largest_supplier_supply_share,
 
     COALESCE(a.total_suppliers, 0) = 1
         AS is_single_source_product,

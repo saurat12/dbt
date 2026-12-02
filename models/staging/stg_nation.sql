@@ -1,5 +1,4 @@
 
-{{ config(materialized='view') }}
 
 SELECT
     n_nationkey AS nation_key,

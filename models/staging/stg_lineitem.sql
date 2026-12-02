@@ -1,5 +1,4 @@
 
-{{ config(materialized='view') }}
 
 SELECT
     l_orderkey AS order_key,

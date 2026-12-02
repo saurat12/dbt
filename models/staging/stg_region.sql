@@ -1,5 +1,4 @@
 
-{{ config(materialized='view') }}
 
 SELECT
     r_regionkey AS region_key,

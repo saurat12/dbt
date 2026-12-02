@@ -7,45 +7,21 @@ WITH daily_sales AS (
         order_date_key,
 
         COUNT(*) AS total_orders,
+        COUNT(DISTINCT customer_key) AS distinct_customers,
+        SUM(order_line_count) AS total_order_lines,
+        SUM(total_quantity) AS total_quantity,
 
-        COUNT(DISTINCT customer_key)
-            AS distinct_customers,
+        SUM(gross_sales) AS gross_sales,
+        SUM(total_discount_amount) AS total_discount_amount,
+        SUM(net_sales) AS net_sales,
+        SUM(total_tax_amount) AS total_tax_amount,
+        SUM(total_sales_including_tax) AS total_sales_including_tax,
+        SUM(estimated_cogs) AS estimated_cogs,
+        SUM(estimated_gross_profit) AS estimated_gross_profit,
 
-        SUM(order_line_count)
-            AS total_order_lines,
-
-        SUM(total_quantity)
-            AS total_quantity,
-
-        SUM(gross_sales)
-            AS gross_sales,
-
-        SUM(total_discount_amount)
-            AS total_discount_amount,
-
-        SUM(net_sales)
-            AS net_sales,
-
-        SUM(total_tax_amount)
-            AS total_tax_amount,
-
-        SUM(total_sales_including_tax)
-            AS total_sales_including_tax,
-
-        SUM(estimated_cogs)
-            AS estimated_cogs,
-
-        SUM(estimated_gross_profit)
-            AS estimated_gross_profit,
-
-        SUM(returned_line_count)
-            AS returned_line_count,
-
-        SUM(returned_quantity)
-            AS returned_quantity,
-
-        SUM(returned_line_sales_value)
-            AS returned_line_sales_value
+        SUM(returned_line_count) AS returned_line_count,
+        SUM(returned_quantity) AS returned_quantity,
+        SUM(returned_line_sales_value) AS returned_line_sales_value
 
     FROM {{ ref('fct_orders') }}
 
@@ -76,21 +52,29 @@ SELECT
     s.estimated_cogs,
     s.estimated_gross_profit,
 
-    s.net_sales / NULLIF(s.total_orders, 0)
-        AS average_order_value,
+    {{ retail_iq_safe_divide(
+        's.net_sales',
+        's.total_orders'
+    ) }} AS average_order_value,
 
-    s.estimated_gross_profit / NULLIF(s.net_sales, 0)
-        AS estimated_gross_margin_rate,
+    {{ retail_iq_safe_divide(
+        's.estimated_gross_profit',
+        's.net_sales'
+    ) }} AS estimated_gross_margin_rate,
 
-    s.total_discount_amount / NULLIF(s.gross_sales, 0)
-        AS effective_discount_rate,
+    {{ retail_iq_safe_divide(
+        's.total_discount_amount',
+        's.gross_sales'
+    ) }} AS effective_discount_rate,
 
     s.returned_line_count,
     s.returned_quantity,
     s.returned_line_sales_value,
 
-    s.returned_line_count / NULLIF(s.total_order_lines, 0)
-        AS returned_line_rate
+    {{ retail_iq_safe_divide(
+        's.returned_line_count',
+        's.total_order_lines'
+    ) }} AS returned_line_rate
 
 FROM daily_sales AS s
 

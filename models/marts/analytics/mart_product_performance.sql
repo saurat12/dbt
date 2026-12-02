@@ -85,23 +85,31 @@ SELECT
     s.estimated_cogs,
     s.estimated_gross_profit,
 
-    s.estimated_gross_profit / NULLIF(s.net_sales, 0)
-        AS estimated_gross_margin_rate,
+    {{ retail_iq_safe_divide(
+        's.estimated_gross_profit',
+        's.net_sales'
+    ) }} AS estimated_gross_margin_rate,
 
-    s.net_sales / NULLIF(s.total_quantity, 0)
-        AS average_net_selling_price,
+    {{ retail_iq_safe_divide(
+        's.net_sales',
+        's.total_quantity'
+    ) }} AS average_net_selling_price,
 
     s.returned_line_count,
     s.returned_quantity,
     s.returned_line_sales_value,
 
-    s.returned_line_count / NULLIF(s.total_order_lines, 0)
-        AS returned_line_rate,
+    {{ retail_iq_safe_divide(
+        's.returned_line_count',
+        's.total_order_lines'
+    ) }} AS returned_line_rate,
 
     s.negative_profit_line_count,
 
-    s.negative_profit_line_count / NULLIF(s.total_order_lines, 0)
-        AS negative_profit_line_rate
+    {{ retail_iq_safe_divide(
+        's.negative_profit_line_count',
+        's.total_order_lines'
+    ) }} AS negative_profit_line_rate
 
 FROM product_sales AS s
 

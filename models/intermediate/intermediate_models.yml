@@ -173,16 +173,37 @@ models:
 
   # ORDER DETAILS
 
+  
+  # ORDER DETAILS
+
   - name: int_order_details
     description: >
       Enriched order-line data containing centralized
       financial calculations, estimated profitability,
       return classifications and shipping metrics.
-      Monetary calculations follow the TPC-H two-stage
-      decimal truncation convention.
+
+      Financial calculations intentionally follow the
+      two-stage decimal truncation convention of the
+      current Snowflake TPC-H sample dataset.
+
+      Stage 1: Net sales are calculated by applying the
+      discount to extended price and truncating the result
+      to two decimal places.
+
+      Stage 2: Tax-inclusive sales are calculated using
+      the already-truncated net sales and tax rate,
+      followed by truncation to two decimal places.
+
+      This is a source-specific financial calculation
+      convention, not a universal retail accounting rule.
+      If the source dataset or its financial calculation
+      contract changes, the model logic and reconciliation
+      tests must be reassessed.
+
       Grain: one row per order and line number.
 
     columns:
+
       - name: order_key
         description: Parent order identifier.
         data_tests:
