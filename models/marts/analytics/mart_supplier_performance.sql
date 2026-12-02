@@ -93,39 +93,46 @@ SELECT
     a.estimated_cogs,
     a.estimated_gross_profit,
 
-    a.estimated_gross_profit / NULLIF(a.net_sales, 0)
-        AS estimated_gross_margin_rate,
+    {{ retail_iq_safe_divide(
+        'a.estimated_gross_profit',
+        'a.net_sales'
+    ) }} AS estimated_gross_margin_rate,
 
-    a.estimated_cogs / NULLIF(a.total_quantity, 0)
-        AS weighted_average_unit_supply_cost,
+    {{ retail_iq_safe_divide(
+        'a.estimated_cogs',
+        'a.total_quantity'
+    ) }} AS weighted_average_unit_supply_cost,
 
     a.returned_line_count,
 
-    a.returned_line_count / NULLIF(a.total_order_lines, 0)
-        AS returned_line_rate,
+    {{ retail_iq_safe_divide(
+        'a.returned_line_count',
+        'a.total_order_lines'
+    ) }} AS returned_line_rate,
 
     a.finished_line_count,
     a.on_time_finished_line_count,
     a.late_finished_line_count,
 
-    a.on_time_finished_line_count
-        / NULLIF(
-            a.on_time_finished_line_count
-            + a.late_finished_line_count,
-            0
-        ) AS on_time_delivery_rate,
+    {{ retail_iq_safe_divide(
+        'a.on_time_finished_line_count',
+        'a.on_time_finished_line_count
+         + a.late_finished_line_count'
+    ) }} AS on_time_delivery_rate,
 
     a.delivery_lead_observation_count,
     a.total_finished_delivery_lead_days,
     a.total_late_delay_days,
 
-    a.total_finished_delivery_lead_days
-        / NULLIF(a.delivery_lead_observation_count, 0)
-        AS average_finished_delivery_lead_days,
+    {{ retail_iq_safe_divide(
+        'a.total_finished_delivery_lead_days',
+        'a.delivery_lead_observation_count'
+    ) }} AS average_finished_delivery_lead_days,
 
-    a.total_late_delay_days
-        / NULLIF(a.late_finished_line_count, 0)
-        AS average_late_delay_days
+    {{ retail_iq_safe_divide(
+        'a.total_late_delay_days',
+        'a.late_finished_line_count'
+    ) }} AS average_late_delay_days
 
 FROM supplier_aggregations AS a
 

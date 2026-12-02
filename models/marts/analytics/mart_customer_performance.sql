@@ -110,12 +110,15 @@ SELECT
     COALESCE(a.lifetime_estimated_gross_profit, 0)
         AS lifetime_estimated_gross_profit,
 
-    a.lifetime_net_sales / NULLIF(a.total_orders, 0)
-        AS average_order_value,
+    {{ retail_iq_safe_divide(
+        'a.lifetime_net_sales',
+        'a.total_orders'
+    ) }} AS average_order_value,
 
-    a.lifetime_estimated_gross_profit
-        / NULLIF(a.lifetime_net_sales, 0)
-        AS estimated_gross_margin_rate,
+    {{ retail_iq_safe_divide(
+        'a.lifetime_estimated_gross_profit',
+        'a.lifetime_net_sales'
+    ) }} AS estimated_gross_margin_rate,
 
     COALESCE(a.returned_line_count, 0)
         AS returned_line_count,
@@ -126,8 +129,10 @@ SELECT
     COALESCE(a.returned_line_sales_value, 0)
         AS returned_line_sales_value,
 
-    a.returned_line_count / NULLIF(a.total_order_lines, 0)
-        AS returned_line_rate,
+    {{ retail_iq_safe_divide(
+        'a.returned_line_count',
+        'a.total_order_lines'
+    ) }} AS returned_line_rate,
 
     COALESCE(a.total_orders, 0) > 0
         AS has_order_history,

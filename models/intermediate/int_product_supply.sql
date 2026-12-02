@@ -1,5 +1,4 @@
 
-{{ config(materialized='view') }}
 
 WITH product_supply AS (
 

@@ -1,5 +1,4 @@
 
-{{ config(materialized='view') }}
 
 SELECT
     ps_partkey AS part_key,

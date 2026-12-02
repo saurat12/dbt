@@ -1,5 +1,4 @@
 
-{{ config(materialized='view') }}
 
 SELECT
     c_custkey AS customer_key,

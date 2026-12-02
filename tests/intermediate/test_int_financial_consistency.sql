@@ -1,4 +1,19 @@
 
+-- Financial validation independently reproduces the
+-- two-stage TPC-H truncation convention.
+--
+-- Stage 1: Apply the discount to gross sales and truncate
+-- the resulting net sales to two decimal places.
+--
+-- Stage 2: Calculate tax-inclusive sales using the
+-- already-truncated net sales and truncate again.
+--
+-- These expressions intentionally remain independent
+-- of the model macros to preserve meaningful validation.
+--
+-- This convention reflects the current Snowflake TPC-H
+-- sample dataset and is not a universal accounting rule.
+
 WITH financial_validation AS (
 
     SELECT

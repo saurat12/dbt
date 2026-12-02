@@ -1,6 +1,4 @@
 
-{{ config(materialized='view') }}
-
 WITH lineitems AS (
 
     SELECT *
@@ -73,10 +71,9 @@ financial_calculations AS (
         extended_price
             AS gross_sales,
 
-        TRUNC(
-            extended_price * (1 - discount_rate),
-            2
-        ) AS net_sales,
+        {{ retail_iq_truncate_money(
+            'extended_price * (1 - discount_rate)'
+        ) }} AS net_sales,
 
         quantity * unit_supply_cost
             AS estimated_cogs
@@ -93,10 +90,9 @@ tax_calculations AS (
         gross_sales - net_sales
             AS discount_amount,
 
-        TRUNC(
-            net_sales * (1 + tax_rate),
-            2
-        ) AS total_sales_including_tax,
+        {{ retail_iq_truncate_money(
+            'net_sales * (1 + tax_rate)'
+        ) }} AS total_sales_including_tax,
 
         net_sales - estimated_cogs
             AS estimated_gross_profit
@@ -132,8 +128,10 @@ calculated_metrics AS (
 SELECT
     *,
 
-    estimated_gross_profit / NULLIF(net_sales, 0)
-        AS estimated_gross_margin_rate,
+    {{ retail_iq_safe_divide(
+        'estimated_gross_profit',
+        'net_sales'
+    ) }} AS estimated_gross_margin_rate,
 
     CASE
         WHEN return_flag = 'R' THEN TRUE

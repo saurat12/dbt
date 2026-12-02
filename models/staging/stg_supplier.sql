@@ -1,5 +1,4 @@
 
-{{ config(materialized='view') }}
 
 SELECT
     s_suppkey AS supplier_key,
