@@ -112,38 +112,86 @@ SELECT
     o.order_total_price
         AS source_order_total_price,
 
-    a.order_line_count,
-    a.distinct_product_count,
-    a.distinct_supplier_count,
-    a.total_quantity,
+    -- Order volume measures
 
-    a.gross_sales,
-    a.total_discount_amount,
-    a.net_sales,
-    a.total_tax_amount,
-    a.total_sales_including_tax,
-    a.estimated_cogs,
-    a.estimated_gross_profit,
+    COALESCE(a.order_line_count, 0)
+        AS order_line_count,
 
-    a.estimated_gross_profit / NULLIF(a.net_sales, 0)
+    COALESCE(a.distinct_product_count, 0)
+        AS distinct_product_count,
+
+    COALESCE(a.distinct_supplier_count, 0)
+        AS distinct_supplier_count,
+
+    COALESCE(a.total_quantity, 0)
+        AS total_quantity,
+
+    -- Financial measures
+
+    COALESCE(a.gross_sales, 0)
+        AS gross_sales,
+
+    COALESCE(a.total_discount_amount, 0)
+        AS total_discount_amount,
+
+    COALESCE(a.net_sales, 0)
+        AS net_sales,
+
+    COALESCE(a.total_tax_amount, 0)
+        AS total_tax_amount,
+
+    COALESCE(a.total_sales_including_tax, 0)
+        AS total_sales_including_tax,
+
+    COALESCE(a.estimated_cogs, 0)
+        AS estimated_cogs,
+
+    COALESCE(a.estimated_gross_profit, 0)
+        AS estimated_gross_profit,
+
+    COALESCE(a.estimated_gross_profit, 0)
+        / NULLIF(COALESCE(a.net_sales, 0), 0)
         AS estimated_gross_margin_rate,
 
-    a.returned_line_count,
-    a.returned_quantity,
-    a.returned_line_sales_value,
+    -- Return measures
 
-    a.finished_line_count,
-    a.on_time_finished_line_count,
-    a.late_finished_line_count,
-    a.lines_with_missing_supply_cost,
+    COALESCE(a.returned_line_count, 0)
+        AS returned_line_count,
+
+    COALESCE(a.returned_quantity, 0)
+        AS returned_quantity,
+
+    COALESCE(a.returned_line_sales_value, 0)
+        AS returned_line_sales_value,
+
+    -- Fulfillment measures
+
+    COALESCE(a.finished_line_count, 0)
+        AS finished_line_count,
+
+    COALESCE(a.on_time_finished_line_count, 0)
+        AS on_time_finished_line_count,
+
+    COALESCE(a.late_finished_line_count, 0)
+        AS late_finished_line_count,
+
+    COALESCE(a.lines_with_missing_supply_cost, 0)
+        AS lines_with_missing_supply_cost,
+
+    -- Fulfillment dates and durations
+    -- NULL is retained when no underlying line items exist.
 
     a.first_ship_date,
     a.last_ship_date,
     a.last_receipt_date,
+
     a.avg_finished_delivery_lead_days,
     a.max_finished_delay_days,
 
-    a.total_sales_including_tax - o.order_total_price
+    -- Financial reconciliation
+
+    COALESCE(a.total_sales_including_tax, 0)
+        - o.order_total_price
         AS order_total_variance
 
 FROM orders AS o

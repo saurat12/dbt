@@ -65,7 +65,8 @@ order_violations AS (
 
         CASE
 
-            WHEN order_line_count <= 0
+            WHEN order_line_count IS NULL
+                 OR order_line_count <= 0
                 THEN 'ORDER_WITHOUT_LINES'
 
             WHEN finished_line_count > order_line_count
