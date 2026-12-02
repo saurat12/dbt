@@ -19,6 +19,14 @@ models:
     primary_entity: sales_line
     agg_time_dimension: order_date
 
+    # Composite grain validation
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - order_key
+              - line_number
+
     columns:
 
       - name: order_key
@@ -162,7 +170,7 @@ models:
           type: categorical
 
       - name: shipping_priority
-        description: Order shipping priority.
+        description: Shipping priority.
         dimension:
           type: categorical
 
@@ -589,7 +597,7 @@ models:
           type: categorical
 
       - name: shipping_priority
-        description: Order shipping priority.
+        description: Shipping priority.
         dimension:
           type: categorical
 
@@ -663,7 +671,7 @@ models:
           Non-additive measure.
 
       - name: returned_line_count
-        description: Number of returned order lines.
+        description: Number of returned lines.
         data_tests:
           - not_null
 
@@ -762,6 +770,14 @@ models:
       Static supplier-product availability and cost fact table.
       Does not represent historical inventory movements.
       Grain: one row per product and supplier combination.
+
+    # Composite grain validation
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - part_key
+              - supplier_key
 
     columns:
 
